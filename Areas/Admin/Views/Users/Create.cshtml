@@ -1,0 +1,288 @@
+﻿@model FootballFieldBooking_New.Areas.Admin.Controllers.CreateUserViewModel
+
+@{
+    ViewData["Title"] = "Thêm Admin mới";
+}
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1"><i class="bi bi-shield-fill-check me-2 text-danger"></i>Thêm quản trị viên mới</h2>
+        <p class="text-muted mb-0">Tạo tài khoản Admin cho nhân viên quản lý hệ thống</p>
+    </div>
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Quay lại
+        </a>
+    </div>
+</div>
+
+<!-- Info Alert -->
+<div class="alert alert-info alert-modern mb-4">
+    <div class="alert-icon">
+        <i class="bi bi-info-circle-fill"></i>
+    </div>
+    <div class="alert-content">
+        <strong>Lưu ý quan trọng:</strong>
+        <ul class="mb-0 mt-2">
+            <li>Form này chỉ để tạo tài khoản <strong class="text-danger">Admin</strong> (Quản trị viên)</li>
+            <li><strong class="text-success">Khách hàng</strong> vui lòng đăng ký tại: 
+                <a href="/Identity/Account/Register" class="alert-link" target="_blank">
+                    Trang đăng ký <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+            </li>
+            <li>Tài khoản Admin sẽ được xác thực email tự động</li>
+            <li>Vui lòng tạo mật khẩu mạnh và gửi cho người nhận</li>
+        </ul>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-gradient-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-shield-fill-check me-2"></i>Thông tin tài khoản Admin
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                    <!-- Account Section -->
+                    <div class="section-header mb-3">
+                        <h6 class="text-danger mb-2">
+                            <i class="bi bi-shield-lock me-2"></i>Thông tin đăng nhập
+                        </h6>
+                        <hr>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold">
+                                <i class="bi bi-envelope me-1"></i>Email <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Email" class="form-control" 
+                                   placeholder="admin@example.com" autofocus />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="UserName" class="form-label fw-semibold">
+                                <i class="bi bi-person me-1"></i>Username <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="UserName" class="form-control" 
+                                   placeholder="admin.username" />
+                            <span asp-validation-for="UserName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label fw-semibold">
+                                <i class="bi bi-key me-1"></i>Mật khẩu <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="Password" class="form-control" 
+                                       type="password" id="password"
+                                       placeholder="••••••••" />
+                                <button class="btn btn-outline-secondary" type="button" 
+                                        onclick="togglePassword('password', 'eyeIcon')">
+                                    <i class="bi bi-eye" id="eyeIcon"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                            <small class="text-muted d-block mt-1">
+                                <i class="bi bi-info-circle"></i> Tối thiểu 6 ký tự, nên có chữ hoa, số và ký tự đặc biệt
+                            </small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold">
+                                <i class="bi bi-key-fill me-1"></i>Xác nhận mật khẩu <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="ConfirmPassword" class="form-control" 
+                                       type="password" id="confirmPassword"
+                                       placeholder="••••••••" />
+                                <button class="btn btn-outline-secondary" type="button"
+                                        onclick="togglePassword('confirmPassword', 'eyeIconConfirm')">
+                                    <i class="bi bi-eye" id="eyeIconConfirm"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Personal Info Section -->
+                    <div class="section-header mb-3 mt-4">
+                        <h6 class="text-danger mb-2">
+                            <i class="bi bi-person-vcard me-2"></i>Thông tin cá nhân
+                        </h6>
+                        <hr>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label fw-semibold">
+                                <i class="bi bi-person-badge me-1"></i>Họ và tên <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="FullName" class="form-control" 
+                                   placeholder="Nguyễn Văn A" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label fw-semibold">
+                                <i class="bi bi-phone me-1"></i>Số điện thoại
+                            </label>
+                            <input asp-for="PhoneNumber" class="form-control" 
+                                   placeholder="0912345678" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Address" class="form-label fw-semibold">
+                            <i class="bi bi-geo-alt me-1"></i>Địa chỉ
+                        </label>
+                        <input asp-for="Address" class="form-control" 
+                               placeholder="123 Đường ABC, Quận 1, TP.HCM" />
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="DateOfBirth" class="form-label fw-semibold">
+                                <i class="bi bi-calendar me-1"></i>Ngày sinh
+                            </label>
+                            <input asp-for="DateOfBirth" type="date" class="form-control" />
+                            <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Gender" class="form-label fw-semibold">
+                                <i class="bi bi-gender-ambiguous me-1"></i>Giới tính
+                            </label>
+                            <select asp-for="Gender" class="form-select">
+                                <option value="">-- Chọn giới tính --</option>
+                                <option value="Male">Nam</option>
+                                <option value="Female">Nữ</option>
+                                <option value="Other">Khác</option>
+                            </select>
+                            <span asp-validation-for="Gender" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Role Info (Read-only) -->
+                    <div class="alert alert-danger alert-modern mb-4">
+                        <div class="alert-icon">
+                            <i class="bi bi-shield-fill-check"></i>
+                        </div>
+                        <div class="alert-content">
+                            <strong>Vai trò:</strong> Admin (Quản trị viên)
+                            <p class="mb-0 mt-1 small">
+                                Tài khoản sẽ được tự động gán quyền Admin với đầy đủ quyền quản lý hệ thống.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-shield-fill-check me-2"></i>Tạo tài khoản Admin
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-2"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Help Card -->
+        <div class="card shadow-sm border-info mt-4">
+            <div class="card-body">
+                <h6 class="text-info">
+                    <i class="bi bi-lightbulb me-2"></i>Hướng dẫn
+                </h6>
+                <ul class="mb-0 small">
+                    <li>Tài khoản Admin có toàn quyền quản lý hệ thống</li>
+                    <li>Vui lòng tạo mật khẩu mạnh và bảo mật</li>
+                    <li>Gửi thông tin đăng nhập cho người nhận qua kênh an toàn</li>
+                    <li>Khuyến nghị người nhận đổi mật khẩu sau lần đăng nhập đầu tiên</li>
+                    <li><strong>Lưu ý:</strong> Khách hàng không được tạo qua form này, họ tự đăng ký online</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        }
+
+        // Password strength indicator
+        document.getElementById('password')?.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            
+            if (password.length >= 6) strength++;
+            if (password.length >= 10) strength++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+            if (/\d/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+            
+            // Visual feedback could be added here
+        });
+    </script>
+}
+
+<style>
+    .bg-gradient-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    }
+
+    .alert-modern {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        border: none;
+        border-radius: 0.75rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .alert-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .alert-content {
+        flex: 1;
+    }
+
+    .section-header hr {
+        margin-top: 0.5rem;
+        opacity: 0.3;
+    }
+
+    .card {
+        border-radius: 1rem;
+    }
+</style>

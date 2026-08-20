@@ -1,0 +1,139 @@
+@model IEnumerable<FootballFieldBooking_New.Models.Amenity>
+
+@{
+    ViewData["Title"] = "Quản lý Tiện ích";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Quản lý Tiện ích</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Dashboard</a></li>
+        <li class="breadcrumb-item active">Tiện ích</li>
+    </ol>
+
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white mb-4">
+                <div class="card-body">Tổng Tiện Ích: @ViewBag.TotalCount</div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-info text-white mb-4">
+                <div class="card-body">Dụng cụ thể thao: @ViewBag.EquipmentCount</div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white mb-4">
+                <div class="card-body">Nước uống: @ViewBag.DrinkCount</div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-white mb-4">
+                <div class="card-body">Đồ ăn nhẹ: @ViewBag.SnackCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <i class="fas fa-table me-1"></i>
+                Danh sách tiện ích
+            </div>
+            <a asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i> Thêm tiện ích mới
+            </a>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3 mb-4">
+                <div class="col-auto">
+                    <label class="visually-hidden" for="fieldId">Sân</label>
+                    <select name="fieldId" class="form-select" asp-items="ViewBag.Fields">
+                        <option value="">-- Tất cả các sân --</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <label class="visually-hidden" for="category">Loại</label>
+                    <select name="category" class="form-select" asp-items="ViewBag.Categories">
+                        <option value="">-- Tất cả các loại --</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-secondary">Lọc</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Xóa bộ lọc</a>
+                </div>
+            </form>
+
+            <table class="table table-bordered table-striped" id="datatablesSimple">
+                <thead>
+                    <tr>
+                        <th>Icon</th>
+                        <th>Tên</th>
+                        <th>Loại</th>
+                        <th>Sân</th>
+                        <th>Giá</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                @if (!string.IsNullOrEmpty(item.IconClass))
+                                {
+                                    <i class="bi @item.IconClass fs-5"></i>
+                                }
+                            </td>
+                            <td>@item.Name</td>
+                            <td>
+                                @if (item.Category == FootballFieldBooking_New.Models.AmenityCategory.Equipment)
+                                {
+                                    <span class="badge bg-primary">Dụng cụ thể thao</span>
+                                }
+                                else if (item.Category == FootballFieldBooking_New.Models.AmenityCategory.Drink)
+                                {
+                                    <span class="badge bg-info text-dark">Nước uống</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Đồ ăn nhẹ</span>
+                                }
+                            </td>
+                            <td>@item.FootballField.Name</td>
+                            <td>@item.Price.ToString("N0") VNĐ</td>
+                            <td>
+                                @if (item.IsAvailable)
+                                {
+                                    <span class="badge bg-success">Còn hàng</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Hết hàng</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="ToggleAvailability" asp-route-id="@item.Id" method="post" style="display:inline;" onsubmit="return confirm('Xác nhận thay đổi trạng thái?');">
+                                        <button type="submit" class="btn btn-sm @(item.IsAvailable ? "btn-outline-warning" : "btn-outline-success")" title="@(item.IsAvailable ? "Tạm ngưng" : "Mở bán")">
+                                            <i class="bi @(item.IsAvailable ? "bi-pause-circle" : "bi-play-circle")"></i>
+                                        </button>
+                                    </form>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa tiện ích này?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

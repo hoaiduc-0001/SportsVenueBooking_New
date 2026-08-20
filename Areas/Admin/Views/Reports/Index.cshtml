@@ -1,0 +1,317 @@
+@{
+    var currentPeriod = ViewData["CurrentPeriod"]?.ToString() ?? "month";
+    var periodDisplay = ViewData["PeriodDisplay"]?.ToString() ?? "Tháng này";
+}
+
+<!-- Page Header & Date Filter Bar -->
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-body p-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h3 class="mb-1 fw-bold text-success"><i class="bi bi-graph-up me-2"></i>Báo cáo & Thống kê</h3>
+                <span class="badge bg-soft-success text-success fs-6 fw-normal border border-success">
+                    <i class="bi bi-calendar-range me-1"></i> @periodDisplay
+                </span>
+            </div>
+
+            <!-- Date Filter Form -->
+            <form asp-action="Index" method="get" id="reportsFilterForm" class="d-flex flex-wrap align-items-center gap-2">
+                <input type="hidden" name="period" id="periodInput" value="@currentPeriod" />
+                
+                <!-- Quick Preset Buttons -->
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn @(currentPeriod == "today" ? "btn-success" : "btn-outline-secondary")" onclick="setPeriod('today')">Hôm nay</button>
+                    <button type="button" class="btn @(currentPeriod == "7days" ? "btn-success" : "btn-outline-secondary")" onclick="setPeriod('7days')">7 ngày</button>
+                    <button type="button" class="btn @(currentPeriod == "month" ? "btn-success" : "btn-outline-secondary")" onclick="setPeriod('month')">Tháng này</button>
+                    <button type="button" class="btn @(currentPeriod == "lastmonth" ? "btn-success" : "btn-outline-secondary")" onclick="setPeriod('lastmonth')">Tháng trước</button>
+                    <button type="button" class="btn @(currentPeriod == "year" ? "btn-success" : "btn-outline-secondary")" onclick="setPeriod('year')">Năm nay</button>
+                    <button type="button" class="btn @(currentPeriod == "custom" ? "btn-success" : "btn-outline-secondary")" onclick="toggleCustomDates()">Tùy chỉnh</button>
+                </div>
+
+                <!-- Custom Date Inputs -->
+                <div id="customDateGroup" class="d-flex align-items-center gap-1 @(currentPeriod == "custom" ? "" : "d-none")">
+                    <input type="date" name="fromDate" id="fromDate" class="form-control form-control-sm" value="@ViewData["FromDate"]" />
+                    <span>-</span>
+                    <input type="date" name="toDate" id="toDate" class="form-control form-control-sm" value="@ViewData["ToDate"]" />
+                    <button type="submit" class="btn btn-sm btn-primary px-3"><i class="bi bi-filter"></i> Lọc</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Tổng doanh thu</h6>
+                        <h2 class="mb-1 mt-2">@((ViewBag.TotalRevenue / 1000000).ToString("N1"))M</h2>
+                        <small class="text-white-50">VNĐ</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-cash-stack" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Tháng này</h6>
+                        <h2 class="mb-1 mt-2">@((ViewBag.MonthlyRevenue / 1000000).ToString("N1"))M</h2>
+                        <small class="text-white-50">Doanh thu</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-graph-up-arrow" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Tổng đặt sân</h6>
+                        <h2 class="mb-1 mt-2">@ViewBag.TotalBookings</h2>
+                        <small class="text-white-50">Lượt đặt</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-calendar-check" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Chờ xác nhận</h6>
+                        <h2 class="mb-1 mt-2">@ViewBag.PendingBookings</h2>
+                        <small class="text-white-50">Đơn chờ</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-clock-history" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card card-hover">
+            <div class="card-body text-center">
+                <i class="bi bi-people text-info" style="font-size: 2rem;"></i>
+                <h6 class="text-muted mt-2 mb-1">Khách hàng mới tháng này</h6>
+                <h3 class="text-info mb-0">@ViewBag.NewCustomers</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-hover">
+            <div class="card-body text-center">
+                <i class="bi bi-trophy text-warning" style="font-size: 2rem;"></i>
+                <h6 class="text-muted mt-2 mb-1">Sân được đặt nhiều nhất</h6>
+                <h3 class="text-warning mb-0">@ViewBag.TopField</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-3">
+    <!-- Revenue Chart -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-bar-chart-line me-2"></i>Doanh thu theo tháng
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="height: 300px;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Field Type Chart -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-pie-chart me-2"></i>Tỷ lệ đặt theo loại sân
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="height: 300px;">
+                    <canvas id="fieldTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Table -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-table me-2"></i>Tóm tắt báo cáo
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Chỉ số</th>
+                                <th class="text-end">Giá trị</th>
+                                <th>Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><i class="bi bi-cash text-success me-2"></i>Tổng doanh thu</td>
+                                <td class="text-end fw-bold text-success">@ViewBag.TotalRevenue.ToString("N0") ₫</td>
+                                <td><small class="text-muted">Toàn thời gian</small></td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-calendar-month text-primary me-2"></i>Doanh thu tháng này</td>
+                                <td class="text-end fw-bold text-primary">@ViewBag.MonthlyRevenue.ToString("N0") ₫</td>
+                                <td><small class="text-muted">Tháng @DateTime.Now.Month/@DateTime.Now.Year</small></td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-calendar-check text-warning me-2"></i>Tổng lượt đặt</td>
+                                <td class="text-end fw-bold text-warning">@ViewBag.TotalBookings</td>
+                                <td><small class="text-muted">Tất cả trạng thái</small></td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-clock text-danger me-2"></i>Chờ xác nhận</td>
+                                <td class="text-end fw-bold text-danger">@ViewBag.PendingBookings</td>
+                                <td><small class="text-muted">Cần xử lý</small></td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-people text-info me-2"></i>Khách hàng mới</td>
+                                <td class="text-end fw-bold text-info">@ViewBag.NewCustomers</td>
+                                <td><small class="text-muted">30 ngày qua</small></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Revenue Chart
+        const ctx1 = document.getElementById('revenueChart');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(ViewBag.MonthLabels)),
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: @Html.Raw(Json.Serialize(ViewBag.MonthRevenue)),
+                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                    borderColor: 'rgba(16, 185, 129, 1)',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return (value / 1000000).toFixed(1) + 'M';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Field Type Chart
+        const ctx2 = document.getElementById('fieldTypeChart');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: @Html.Raw(Json.Serialize(ViewBag.FieldTypeLabels)),
+                datasets: [{
+                    label: 'Lượt đặt',
+                    data: @Html.Raw(Json.Serialize(ViewBag.FieldTypeCounts)),
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(239, 68, 68, 0.8)',
+                        'rgba(139, 92, 246, 0.8)'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        function setPeriod(period) {
+            document.getElementById('periodInput').value = period;
+            if (period !== 'custom') {
+                document.getElementById('reportsFilterForm').submit();
+            } else {
+                document.getElementById('customDateGroup').classList.remove('d-none');
+            }
+        }
+
+        function toggleCustomDates() {
+            const customGroup = document.getElementById('customDateGroup');
+            document.getElementById('periodInput').value = 'custom';
+            customGroup.classList.remove('d-none');
+        }
+    </script>
+}
+
+<style>
+    .chart-container {
+        position: relative;
+    }
+    
+    .chart-container canvas {
+        max-height: 300px !important;
+    }
+</style>

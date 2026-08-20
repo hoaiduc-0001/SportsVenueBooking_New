@@ -1,0 +1,273 @@
+﻿@model FootballFieldBooking_New.Models.FootballField
+
+@{
+    ViewData["Title"] = "Chỉnh sửa sân";
+}
+
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card shadow-lg">
+            <div class="card-header bg-gradient-warning">
+                <h4 class="mb-0 text-dark">
+                    <i class="bi bi-pencil-square me-2"></i>@ViewData["Title"]
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="ImageUrl" id="CurrentImageUrl" />
+                    
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                    <!-- Field Information Section -->
+                    <div class="section-header mb-3">
+                        <h5 class="text-warning">
+                            <i class="bi bi-info-circle me-2"></i>Thông tin sân
+                        </h5>
+                        <hr>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label fw-semibold">
+                                <i class="bi bi-pencil me-1"></i>Tên sân <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Name" class="form-control form-control-lg" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="CategoryId" class="form-label fw-semibold">
+                                <i class="bi bi-tags me-1"></i>Danh mục <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="CategoryId" class="form-select form-select-lg" 
+                                    asp-items="ViewBag.CategoryId"></select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="FieldTypeId" class="form-label fw-semibold">
+                                <i class="bi bi-grid me-1"></i>Loại sân <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="FieldTypeId" class="form-select form-select-lg" 
+                                    asp-items="ViewBag.FieldTypeId"></select>
+                            <span asp-validation-for="FieldTypeId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Location" class="form-label fw-semibold">
+                            <i class="bi bi-geo-alt me-1"></i>Vị trí <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Location" class="form-control" />
+                        <span asp-validation-for="Location" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold">
+                            <i class="bi bi-file-text me-1"></i>Mô tả
+                        </label>
+                        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Image Upload Section -->
+                    <div class="section-header mb-3 mt-4">
+                        <h5 class="text-warning">
+                            <i class="bi bi-image me-2"></i>Hình ảnh sân
+                        </h5>
+                        <hr>
+                    </div>
+
+                    <!-- Current Image -->
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Ảnh hiện tại:</label>
+                            <div class="current-image-wrapper">
+                                <img src="@Model.ImageUrl" class="img-fluid rounded shadow-sm" 
+                                     style="max-height: 250px; object-fit: cover;" 
+                                     alt="@Model.Name" />
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-upload me-1"></i>Thay đổi ảnh sân
+                        </label>
+                        <input type="file" name="ImageFile" id="ImageFile" 
+                               class="form-control" accept="image/*" 
+                               onchange="previewImage(this)">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i> 
+                            Để trống nếu không muốn thay đổi. Chấp nhận: JPG, PNG, GIF. Max: 5MB
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Hoặc cập nhật URL ảnh</label>
+                        <input type="text" id="NewImageUrl" class="form-control" 
+                               placeholder="https://example.com/new-image.jpg" 
+                               value="@Model.ImageUrl" />
+                    </div>
+
+                    <!-- Image Preview -->
+                    <div class="mb-3" id="imagePreviewContainer" style="display: none;">
+                        <label class="form-label fw-semibold text-success">
+                            <i class="bi bi-eye me-1"></i>Xem trước ảnh mới:
+                        </label>
+                        <div class="image-preview-wrapper">
+                            <img id="imagePreview" class="img-fluid rounded shadow-sm" 
+                                 style="max-height: 300px; object-fit: cover;" />
+                        </div>
+                    </div>
+
+                    <!-- Status Section -->
+                    <div class="section-header mb-3 mt-4">
+                        <h5 class="text-warning">
+                            <i class="bi bi-toggle-on me-2"></i>Trạng thái
+                        </h5>
+                        <hr>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch form-switch-lg">
+                            <input asp-for="IsAvailable" class="form-check-input" />
+                            <label asp-for="IsAvailable" class="form-check-label">
+                                <i class="bi bi-check-circle me-1"></i>Sân đang hoạt động
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left me-2"></i>Hủy
+                        </a>
+                        <button type="submit" class="btn btn-warning btn-lg text-dark">
+                            <i class="bi bi-check-circle me-2"></i>Cập nhật
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Stats Card -->
+        <div class="card mt-3 border-info">
+            <div class="card-body">
+                <h6 class="text-info">
+                    <i class="bi bi-graph-up me-2"></i>Thống kê sân
+                </h6>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="stat-item">
+                            <h4 class="mb-0 text-primary">@(ViewBag.TotalBookings ?? 0)</h4>
+                            <small class="text-muted">Lượt đặt</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-item">
+                            <h4 class="mb-0 text-success">@(ViewBag.AverageRating ?? 0)/5</h4>
+                            <small class="text-muted">Đánh giá</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-item">
+                            <h4 class="mb-0 text-warning">@(ViewBag.TotalRevenue ?? 0)k</h4>
+                            <small class="text-muted">Doanh thu</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            const container = document.getElementById('imagePreviewContainer');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    container.style.display = 'block';
+                    // Clear URL input when file is selected
+                    document.getElementById('NewImageUrl').value = '';
+                }
+                
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        // Preview from URL
+        document.getElementById('NewImageUrl').addEventListener('input', function() {
+            const url = this.value;
+            const preview = document.getElementById('imagePreview');
+            const container = document.getElementById('imagePreviewContainer');
+            
+            if (url && url !== document.getElementById('CurrentImageUrl').value) {
+                preview.src = url;
+                container.style.display = 'block';
+                // Clear file input when URL is entered
+                document.getElementById('ImageFile').value = '';
+            } else if (!document.getElementById('ImageFile').files.length) {
+                container.style.display = 'none';
+            }
+        });
+
+        // Update hidden field before submit
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const newUrl = document.getElementById('NewImageUrl').value;
+            const currentUrl = document.getElementById('CurrentImageUrl').value;
+            
+            if (newUrl !== currentUrl) {
+                document.getElementById('CurrentImageUrl').value = newUrl;
+            }
+        });
+    </script>
+}
+
+<style>
+    .form-switch-lg .form-check-input {
+        width: 3em;
+        height: 1.5em;
+    }
+    
+    .section-header hr {
+        margin-top: 0.5rem;
+        opacity: 0.3;
+    }
+    
+    .image-preview-wrapper,
+    .current-image-wrapper {
+        border: 2px dashed #dee2e6;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        text-align: center;
+        background: #f8f9fa;
+    }
+    
+    .current-image-wrapper {
+        border-color: #ffc107;
+        background: #fff3cd;
+    }
+    
+    .stat-item {
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-item:hover {
+        background: #f8f9fa;
+        transform: translateY(-2px);
+    }
+</style>

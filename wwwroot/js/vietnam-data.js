@@ -1,0 +1,33 @@
+// Vietnam Provinces Data
+const vietnamData = {
+    "Hà N?i": {
+        "Ba ?ình": ["Phúc Xá", "Trúc B?ch", "V?nh Phúc", "C?ng V?", "Li?u Giai", "Nguy?n Trung Tr?c", "Quán Thánh", "Ng?c Hà", "?i?n Biên", "??i C?n", "Ng?c Khánh", "Kim Mã", "Gi?ng Võ", "Thành Công"],
+        "Hoàn Ki?m": ["Phúc Tân", "??ng Xuân", "Hàng Mã", "Hàng Bu?m", "Hàng ?ào", "Hàng B?", "C?a ?ông", "Lý Thái T?", "Hàng B?c", "Hàng Gai", "Ch??ng D??ng", "Hàng Tr?ng", "C?a Nam", "Hàng Bông", "Tràng Ti?n", "Tr?n H?ng ??o", "Phan Chu Trinh"],
+        "Tây H?": ["Phú Th??ng", "Nh?t Tân", "T? Liên", "Qu?ng An", "Xuân La", "Yên Ph?", "B??i", "Th?y Khuê"],
+        "Long Biên": ["Th??ng Thanh", "Ng?c Th?y", "Giang Biên", "??c Giang", "Vi?t H?ng", "Gia Th?y", "Ng?c Lâm", "Phúc L?i", "B? ??", "Sài ??ng", "Long Biên", "Th?ch Bàn", "Phúc ??ng", "C? Kh?i"],
+        "C?u Gi?y": ["Ngh?a ?ô", "Ngh?a Tân", "Mai D?ch", "D?ch V?ng", "D?ch V?ng H?u", "Quan Hoa", "Yên Hòa", "Trung Hòa"],
+        "??ng ?a": ["Cát Linh", "V?n Mi?u", "Qu?c T? Giám", "Láng Th??ng", "Ô Ch? D?a", "V?n Ch??ng", "Hàng B?t", "Láng H?", "Khâm Thiên", "Th? Quan", "Nam ??ng", "Trung Ph?ng", "Quang Trung", "Trung Li?t", "Ph??ng Liên", "Th?nh Quang", "Trung T?", "Kim Liên", "Ph??ng Mai", "Ngã T? S?", "Kh??ng Th??ng"],
+        "Hai Bà Tr?ng": ["Nguy?n Du", "B?ch ??ng", "Ph?m ?ình H?", "Lê ??i Hành", "??ng Nhân", "Ph? Hu?", "??ng Mác", "Thanh L??ng", "Thanh Nhàn", "C?u D?n", "Bách Khoa", "??ng Tâm", "V?nh Tuy", "B?ch Mai", "Qu?nh Mai", "Qu?nh Lôi", "Minh Khai", "Tr??ng ??nh"],
+        "Thanh Xuân": ["Nhân Chính", "Th??ng ?ình", "Kh??ng Trung", "Kh??ng Mai", "Thanh Xuân Trung", "Ph??ng Li?t", "H? ?ình", "Kh??ng ?ình", "Thanh Xuân B?c", "Thanh Xuân Nam", "Kim Giang"]
+    },
+    "H? Chí Minh": {
+        "Qu?n 1": ["Tân ??nh", "?a Kao", "B?n Nghé", "B?n Thành", "Nguy?n Thái Bình", "Ph?m Ng? Lão", "C?u Ông Lãnh", "Cô Giang", "Nguy?n C? Trinh", "C?u Kho"],
+        "Qu?n 3": ["Võ Th? Sáu", "Ph??ng 1", "Ph??ng 2", "Ph??ng 3", "Ph??ng 4", "Ph??ng 5", "Ph??ng 6", "Ph??ng 7", "Ph??ng 8", "Ph??ng 9", "Ph??ng 10", "Ph??ng 11", "Ph??ng 12", "Ph??ng 13", "Ph??ng 14"],
+        "Qu?n 10": ["Ph??ng 1", "Ph??ng 2", "Ph??ng 3", "Ph??ng 4", "Ph??ng 5", "Ph??ng 6", "Ph??ng 7", "Ph??ng 8", "Ph??ng 9", "Ph??ng 10", "Ph??ng 11", "Ph??ng 12", "Ph??ng 13", "Ph??ng 14", "Ph??ng 15"],
+        "Gò V?p": ["Ph??ng 1", "Ph??ng 3", "Ph??ng 4", "Ph??ng 5", "Ph??ng 6", "Ph??ng 7", "Ph??ng 8", "Ph??ng 9", "Ph??ng 10", "Ph??ng 11", "Ph??ng 12", "Ph??ng 13", "Ph??ng 14", "Ph??ng 15", "Ph??ng 16", "Ph??ng 17"],
+        "Bình Th?nh": ["Ph??ng 1", "Ph??ng 2", "Ph??ng 3", "Ph??ng 5", "Ph??ng 6", "Ph??ng 7", "Ph??ng 11", "Ph??ng 12", "Ph??ng 13", "Ph??ng 14", "Ph??ng 15", "Ph??ng 17", "Ph??ng 19", "Ph??ng 21", "Ph??ng 22", "Ph??ng 24", "Ph??ng 25", "Ph??ng 26", "Ph??ng 27", "Ph??ng 28"],
+        "Tân Bình": ["Ph??ng 1", "Ph??ng 2", "Ph??ng 3", "Ph??ng 4", "Ph??ng 5", "Ph??ng 6", "Ph??ng 7", "Ph??ng 8", "Ph??ng 9", "Ph??ng 10", "Ph??ng 11", "Ph??ng 12", "Ph??ng 13", "Ph??ng 14", "Ph??ng 15"],
+        "Tân Phú": ["Tân S?n Nhì", "Tây Th?nh", "S?n K?", "Tân Quý", "Tân Thành", "Phú Th? Hòa", "Phú Th?nh", "Phú Trung", "Hòa Th?nh", "Hi?p Tân", "Tân Th?i Hòa"],
+        "Phú Nhu?n": ["Ph??ng 1", "Ph??ng 2", "Ph??ng 3", "Ph??ng 4", "Ph??ng 5", "Ph??ng 7", "Ph??ng 8", "Ph??ng 9", "Ph??ng 10", "Ph??ng 11", "Ph??ng 12", "Ph??ng 13", "Ph??ng 15", "Ph??ng 17"],
+        "Th? ??c": ["Linh Xuân", "Bình Chi?u", "Linh Trung", "Tam Bình", "Tam Phú", "Hi?p Bình Ph??c", "Hi?p Bình Chánh", "Linh Chi?u", "Linh Tây", "Linh ?ông", "Bình Th?", "Tr??ng Th?"],
+        "Qu?n 12": ["Th?nh Xuân", "Th?nh L?c", "Hi?p Thành", "Th?i An", "Tân Chánh Hi?p", "An Phú ?ông", "Tân Th?i Hi?p", "Trung M? Tây", "Tân H?ng Thu?n", "?ông H?ng Thu?n", "Tân Th?i Nh?t"]
+    },
+    "?à N?ng": {
+        "H?i Châu": ["Thanh Bình", "Thu?n Ph??c", "Th?ch Thang", "H?i Châu I", "H?i Châu II", "Ph??c Ninh", "Hòa Thu?n Tây", "Hòa Thu?n ?ông", "Nam D??ng", "Bình Hiên", "Bình Thu?n", "Hòa C??ng B?c", "Hòa C??ng Nam"],
+        "C?m L?": ["Khuê Trung", "Hòa Phát", "Hòa An", "Hòa Th? Tây", "Hòa Th? ?ông", "Hòa Xuân"],
+        "Thanh Khê": ["Tam Thu?n", "Thanh Khê Tây", "Thanh Khê ?ông", "Xuân Hà", "Tân Chính", "Chính Gián", "V?nh Trung", "Th?c Gián", "An Khê", "Hòa Khê"],
+        "Liên Chi?u": ["Hòa Hi?p B?c", "Hòa Hi?p Nam", "Hòa Khánh B?c", "Hòa Khánh Nam", "Hòa Minh"],
+        "Ng? Hành S?n": ["M? An", "Khuê M?", "Hòa Quý", "Hòa H?i"],
+        "S?n Trà": ["Th? Quang", "Nai Hiên ?ông", "Mân Thái", "An H?i B?c", "Ph??c M?", "An H?i ?ông", "An H?i Tây"]
+    }
+};

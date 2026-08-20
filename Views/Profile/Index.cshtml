@@ -1,0 +1,396 @@
+﻿@model FootballFieldBooking_New.Controllers.UserProfileViewModel
+
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<!-- Page Header -->
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-person-circle me-2"></i>Hồ sơ cá nhân</h2>
+            <p class="text-muted mb-0">Quản lý thông tin và hoạt động của bạn</p>
+        </div>
+        <div>
+            <a asp-action="Edit" class="btn btn-success">
+                <i class="bi bi-pencil me-2"></i>Chỉnh sửa
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile Card -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center p-4">
+                    <!-- Avatar -->
+                    <div class="mb-4">
+                        @if (!string.IsNullOrEmpty(Model.Profile?.AvatarUrl))
+                        {
+                            <img src="@Model.Profile.AvatarUrl" alt="Avatar"
+                                 class="rounded-circle shadow-sm border border-3 border-success" 
+                                 style="width: 150px; height: 150px; object-fit: cover;"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <i class="bi bi-person-circle text-success" style="font-size: 150px; display: none;"></i>
+                        }
+                        else
+                        {
+                            <div class="avatar-placeholder">
+                                <i class="bi bi-person-circle text-success" style="font-size: 150px;"></i>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- User Info -->
+                    <h4 class="mb-1">@(Model.Profile?.FullName ?? "Chưa cập nhật")</h4>
+                    <p class="text-muted mb-3">
+                        <i class="bi bi-envelope me-1"></i>@Model.User.Email
+                    </p>
+
+                    @if (Model.User.EmailConfirmed)
+                    {
+                        <span class="badge bg-success mb-3">
+                            <i class="bi bi-patch-check-fill me-1"></i>Đã xác thực
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark mb-3">
+                            <i class="bi bi-exclamation-circle me-1"></i>Chưa xác thực
+                        </span>
+                    }
+
+                    <hr>
+
+                    <!-- Quick Actions -->
+                    <div class="d-grid gap-2">
+                        <a asp-action="Edit" class="btn btn-success">
+                            <i class="bi bi-pencil me-2"></i>Chỉnh sửa thông tin
+                        </a>
+                        <a asp-controller="Bookings" asp-action="Index" class="btn btn-outline-primary">
+                            <i class="bi bi-calendar-check me-2"></i>Lịch sử đặt sân
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Card -->
+            <div class="card shadow-sm border-0 mt-3">
+                <div class="card-header bg-gradient-success text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-graph-up me-2"></i>Thống kê hoạt động
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="row g-0 text-center">
+                        <div class="col-6 p-4 border-end">
+                            <div class="stat-item">
+                                <i class="bi bi-calendar-check text-primary mb-2" style="font-size: 2rem;"></i>
+                                <h3 class="mb-1 text-primary">@Model.TotalBookings</h3>
+                                <small class="text-muted">Tổng đơn đặt</small>
+                            </div>
+                        </div>
+                        <div class="col-6 p-4">
+                            <div class="stat-item">
+                                <i class="bi bi-cash-coin text-success mb-2" style="font-size: 2rem;"></i>
+                                <h3 class="mb-1 text-success">
+                                    @((Model.TotalSpent / 1000000m).ToString("F1"))M
+                                </h3>
+                                <small class="text-muted">Tổng chi tiêu</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info & Activity -->
+        <div class="col-lg-8">
+            <!-- Personal Information -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-vcard me-2"></i>Thông tin cá nhân
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small mb-1">
+                                <i class="bi bi-person me-1"></i>Họ và tên
+                            </label>
+                            <p class="mb-0 fw-semibold">
+                                @(Model.Profile?.FullName ?? "Chưa cập nhật")
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small mb-1">
+                                <i class="bi bi-envelope me-1"></i>Email
+                            </label>
+                            <p class="mb-0 fw-semibold">
+                                @Model.User.Email
+                                @if (Model.User.EmailConfirmed)
+                                {
+                                    <i class="bi bi-check-circle-fill text-success ms-1"></i>
+                                }
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small mb-1">
+                                <i class="bi bi-phone me-1"></i>Số điện thoại
+                            </label>
+                            <p class="mb-0 fw-semibold">
+                                @if (!string.IsNullOrEmpty(Model.User.PhoneNumber))
+                                {
+                                    <span>@Model.User.PhoneNumber</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Chưa cập nhật</span>
+                                }
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small mb-1">
+                                <i class="bi bi-calendar me-1"></i>Ngày sinh
+                            </label>
+                            <p class="mb-0 fw-semibold">
+                                @if (Model.Profile?.DateOfBirth != null)
+                                {
+                                    <span>@Model.Profile.DateOfBirth.Value.ToString("dd/MM/yyyy")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Chưa cập nhật</span>
+                                }
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small mb-1">
+                                <i class="bi bi-gender-ambiguous me-1"></i>Giới tính
+                            </label>
+                            <p class="mb-0 fw-semibold">
+                                @(Model.Profile?.Gender switch
+                                {
+                                    "Male" => "Nam",
+                                    "Female" => "Nữ",
+                                    "Other" => "Khác",
+                                    _ => "Chưa cập nhật"
+                                })
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small mb-1">
+                                <i class="bi bi-clock-history me-1"></i>Ngày tham gia
+                            </label>
+                            <p class="mb-0 fw-semibold">
+                                @if (Model.Profile?.CreatedDate != null)
+                                {
+                                    <span>@Model.Profile.CreatedDate.ToString("dd/MM/yyyy")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">N/A</span>
+                                }
+                            </p>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="text-muted small mb-1">
+                                <i class="bi bi-geo-alt me-1"></i>Địa chỉ
+                            </label>
+                            <p class="mb-0 fw-semibold">
+                                @(Model.Profile?.Address ?? "Chưa cập nhật")
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-clock-history me-2"></i>Hoạt động gần đây
+                        </h5>
+                        <a asp-controller="Bookings" asp-action="Index" class="btn btn-sm btn-outline-success">
+                            Xem tất cả <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.TotalBookings > 0)
+                    {
+                        <div class="activity-timeline">
+                            <!-- Activity Item 1 -->
+                            <div class="activity-item">
+                                <div class="activity-icon bg-success">
+                                    <i class="bi bi-calendar-check"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6 class="mb-1">Tổng số lần đặt sân</h6>
+                                    <p class="text-muted mb-0">
+                                        Bạn đã đặt sân <strong>@Model.TotalBookings lần</strong>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Activity Item 2 -->
+                            <div class="activity-item">
+                                <div class="activity-icon bg-primary">
+                                    <i class="bi bi-cash-coin"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6 class="mb-1">Tổng chi tiêu</h6>
+                                    <p class="text-muted mb-0">
+                                        Đã chi <strong>@Model.TotalSpent.ToString("N0") ₫</strong> cho việc đặt sân
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Activity Item 3 -->
+                            <div class="activity-item">
+                                <div class="activity-icon bg-info">
+                                    <i class="bi bi-star-fill"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h6 class="mb-1">Thành viên từ</h6>
+                                    <p class="text-muted mb-0">
+                                        @if (Model.Profile?.CreatedDate != null)
+                                        {
+                                            <span>@Model.Profile.CreatedDate.ToString("MMMM yyyy", new System.Globalization.CultureInfo("vi-VN"))</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Chưa xác định</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <div class="row text-center g-3">
+                                <div class="col-4">
+                                    <small class="text-muted d-block">Trung bình/tháng</small>
+                                    <strong class="text-primary">
+                                        @{
+                                            var months = Model.Profile?.CreatedDate != null 
+                                                ? Math.Max(1, (int)((DateTime.Now - Model.Profile.CreatedDate).TotalDays / 30))
+                                                : 1;
+                                            var avgPerMonth = Model.TotalBookings / months;
+                                        }
+                                        @avgPerMonth lượt
+                                    </strong>
+                                </div>
+                                <div class="col-4">
+                                    <small class="text-muted d-block">Chi phí TB</small>
+                                    <strong class="text-success">
+                                        @((Model.TotalBookings > 0 ? Model.TotalSpent / Model.TotalBookings : 0).ToString("N0")) ₫
+                                    </strong>
+                                </div>
+                                <div class="col-4">
+                                    <small class="text-muted d-block">Trạng thái</small>
+                                    <span class="badge bg-success">Hoạt động</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-3 mb-3">Bạn chưa có hoạt động nào</p>
+                            <a asp-controller="FootballFields" asp-action="Index" class="btn btn-success">
+                                <i class="bi bi-plus-circle me-2"></i>Đặt sân ngay
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .avatar-placeholder {
+            position: relative;
+            display: inline-block;
+        }
+
+        .stat-item {
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .card {
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            border-bottom: 2px solid #f0f0f0;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .activity-timeline {
+            position: relative;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .activity-content h6 {
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .activity-content p {
+            font-size: 0.85rem;
+        }
+
+        .bg-gradient-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        label.small {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6c757d;
+        }
+
+        .fw-semibold {
+            font-weight: 600;
+            color: #212529;
+        }
+    </style>
+}

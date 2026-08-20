@@ -1,0 +1,217 @@
+﻿@model FootballFieldBooking_New.Models.FootballField
+
+@{
+    ViewData["Title"] = "Thêm sân mới";
+}
+
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card shadow-lg">
+            <div class="card-header bg-gradient-success text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-plus-circle me-2"></i>Thêm sân bóng mới
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                    <!-- Field Information Section -->
+                    <div class="section-header mb-3">
+                        <h5 class="text-success">
+                            <i class="bi bi-info-circle me-2"></i>Thông tin sân
+                        </h5>
+                        <hr>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label fw-semibold">
+                                <i class="bi bi-pencil me-1"></i>Tên sân <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Name" class="form-control form-control-lg" 
+                                   placeholder="VD: Sân bóng Thể Thao 1" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="CategoryId" class="form-label fw-semibold">
+                                <i class="bi bi-tags me-1"></i>Danh mục <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="CategoryId" class="form-select form-select-lg" 
+                                    asp-items="ViewBag.CategoryId">
+                                <option value="">-- Chọn danh mục --</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="FieldTypeId" class="form-label fw-semibold">
+                                <i class="bi bi-grid me-1"></i>Loại sân <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="FieldTypeId" class="form-select form-select-lg" 
+                                    asp-items="ViewBag.FieldTypeId">
+                                <option value="">-- Chọn loại --</option>
+                            </select>
+                            <span asp-validation-for="FieldTypeId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Location" class="form-label fw-semibold">
+                            <i class="bi bi-geo-alt me-1"></i>Vị trí <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Location" class="form-control" 
+                               placeholder="VD: Quận 1, TP.HCM" />
+                        <span asp-validation-for="Location" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold">
+                            <i class="bi bi-file-text me-1"></i>Mô tả
+                        </label>
+                        <textarea asp-for="Description" class="form-control" rows="4"
+                                  placeholder="Mô tả chi tiết về sân bóng..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Image Upload Section -->
+                    <div class="section-header mb-3 mt-4">
+                        <h5 class="text-success">
+                            <i class="bi bi-image me-2"></i>Hình ảnh sân
+                        </h5>
+                        <hr>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-upload me-1"></i>Upload ảnh sân
+                        </label>
+                        <input type="file" name="ImageFile" id="ImageFile" 
+                               class="form-control" accept="image/*" 
+                               onchange="previewImage(this)">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i> 
+                            Chấp nhận: JPG, PNG, GIF. Kích thước tối đa: 5MB
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Hoặc nhập URL ảnh</label>
+                        <input asp-for="ImageUrl" class="form-control" 
+                               placeholder="https://example.com/image.jpg" />
+                        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Image Preview -->
+                    <div class="mb-3" id="imagePreviewContainer" style="display: none;">
+                        <label class="form-label fw-semibold">Xem trước ảnh:</label>
+                        <div class="image-preview-wrapper">
+                            <img id="imagePreview" class="img-fluid rounded shadow-sm" 
+                                 style="max-height: 300px; object-fit: cover;" />
+                        </div>
+                    </div>
+
+                    <!-- Status Section -->
+                    <div class="section-header mb-3 mt-4">
+                        <h5 class="text-success">
+                            <i class="bi bi-toggle-on me-2"></i>Trạng thái
+                        </h5>
+                        <hr>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch form-switch-lg">
+                            <input asp-for="IsAvailable" class="form-check-input" checked />
+                            <label asp-for="IsAvailable" class="form-check-label">
+                                <i class="bi bi-check-circle me-1"></i>Sân đang hoạt động
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left me-2"></i>Hủy
+                        </a>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Tạo sân
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Help Card -->
+        <div class="card mt-3 border-info">
+            <div class="card-body">
+                <h6 class="text-info">
+                    <i class="bi bi-lightbulb me-2"></i>Hướng dẫn
+                </h6>
+                <ul class="mb-0 small">
+                    <li>Tên sân nên ngắn gọn, dễ nhớ</li>
+                    <li>Chọn đúng loại sân để khách hàng dễ tìm kiếm</li>
+                    <li>Mô tả chi tiết sẽ giúp tăng tỷ lệ đặt sân</li>
+                    <li>Upload ảnh chất lượng cao để thu hút khách hàng</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            const container = document.getElementById('imagePreviewContainer');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    container.style.display = 'block';
+                }
+                
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        // Preview from URL
+        document.querySelector('input[name="ImageUrl"]').addEventListener('input', function() {
+            const url = this.value;
+            const preview = document.getElementById('imagePreview');
+            const container = document.getElementById('imagePreviewContainer');
+            
+            if (url) {
+                preview.src = url;
+                container.style.display = 'block';
+            } else if (!document.getElementById('ImageFile').files.length) {
+                container.style.display = 'none';
+            }
+        });
+    </script>
+}
+
+<style>
+    .form-switch-lg .form-check-input {
+        width: 3em;
+        height: 1.5em;
+    }
+    
+    .section-header hr {
+        margin-top: 0.5rem;
+        opacity: 0.3;
+    }
+    
+    .image-preview-wrapper {
+        border: 2px dashed #dee2e6;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        text-align: center;
+        background: #f8f9fa;
+    }
+</style>

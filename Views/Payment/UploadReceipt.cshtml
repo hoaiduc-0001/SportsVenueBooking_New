@@ -1,0 +1,326 @@
+@model FootballFieldBooking_New.Models.Booking
+
+@{
+    ViewData["Title"] = "Upload biên lai chuyển khoản";
+    var depositPercent = Model.Payment?.DepositType == DepositType.Percent50 ? "50%" : "100%";
+    var depositAmount = Model.Payment?.DepositAmount ?? 0;
+}
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="Bookings" asp-action="Index">Lịch sử đặt sân</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.Id">Đơn #@Model.Id</a></li>
+                    <li class="breadcrumb-item active">Upload biên lai</li>
+                </ol>
+            </nav>
+
+            <!-- Error/Success Messages -->
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <i class="bi bi-x-circle"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Booking Summary Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-receipt"></i> Thông tin đơn đặt #@Model.Id</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Sân:</dt>
+                                <dd class="col-sm-8"><strong>@Model.FootballField.Name</strong></dd>
+                                
+                                <dt class="col-sm-4">Ngày chơi:</dt>
+                                <dd class="col-sm-8">@Model.PlayDate.ToString("dd/MM/yyyy")</dd>
+                                
+                                <dt class="col-sm-4">Khung giờ:</dt>
+                                <dd class="col-sm-8">@Model.TimeSlot.StartTime.ToString(@"hh\:mm") - @Model.TimeSlot.EndTime.ToString(@"hh\:mm")</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Tổng tiền:</dt>
+                                <dd class="col-sm-8"><strong class="text-success">@Model.TotalPrice.ToString("N0") VNĐ</strong></dd>
+                                
+                                <dt class="col-sm-4">Đặt cọc:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-warning text-dark fs-6">@depositPercent</span>
+                                </dd>
+                                
+                                <dt class="col-sm-4">Cần chuyển:</dt>
+                                <dd class="col-sm-8">
+                                    <h5 class="text-primary fw-bold mb-0">@depositAmount.ToString("N0") VNĐ</h5>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bank Transfer Info Card -->
+            <div class="card shadow mb-4 border-primary">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="bi bi-bank"></i> Thông tin chuyển khoản</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-7">
+                            <div class="table-responsive">
+                                <table class="table table-borderless mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <td class="fw-bold text-muted" style="width: 40%;">Ngân hàng:</td>
+                                            <td class="fw-bold fs-5"> VietinBank</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-muted">Số tài khoản:</td>
+                                            <td>
+                                                <span class="fw-bold fs-5 text-primary" id="accountNumber">108875190012</span>
+                                                <button class="btn btn-sm btn-outline-primary ms-2" onclick="copyToClipboard('1234567890')" title="Sao chép">
+                                                    <i class="bi bi-clipboard"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-muted">Chủ tài khoản:</td>
+                                            <td class="fw-bold">NGUYEN HOAI DUC</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-muted">Số tiền:</td>
+                                            <td>
+                                                <span class="fw-bold fs-5 text-danger">@depositAmount.ToString("N0") VNĐ</span>
+                                                <button class="btn btn-sm btn-outline-danger ms-2" onclick="copyToClipboard('@depositAmount.ToString("0")')" title="Sao chép">
+                                                    <i class="bi bi-clipboard"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-muted">Nội dung CK:</td>
+                                            <td>
+                                                <span class="fw-bold text-success" id="transferContent">DATSAN @Model.Id</span>
+                                                <button class="btn btn-sm btn-outline-success ms-2" onclick="copyToClipboard('DATSAN @Model.Id')" title="Sao chép">
+                                                    <i class="bi bi-clipboard"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-5 text-center">
+                            <div class="p-3 bg-white rounded border">
+                                <i class="bi bi-qr-code fs-1 text-muted d-block mb-2"></i>
+                                <p class="text-muted mb-0"><small>Quét mã QR để chuyển khoản nhanh</small></p>
+                                <div class="mt-2 p-4 bg-light rounded" style="min-height: 150px; display: flex; align-items: center; justify-content: center;">
+                                    <span class="text-muted"><i class="bi bi-qr-code" style="font-size: 5rem;"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3 mb-0">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Lưu ý:</strong> Vui lòng chuyển khoản đúng số tiền và ghi đúng nội dung chuyển khoản 
+                        <strong>"DATSAN @Model.Id"</strong> để hệ thống xác nhận nhanh nhất.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Receipt Card -->
+            <div class="card shadow mb-4 border-success">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="bi bi-cloud-upload"></i> Upload biên lai chuyển khoản</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="UploadReceipt" method="post" enctype="multipart/form-data" id="uploadForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="bookingId" value="@Model.Id" />
+
+                        <div class="mb-4">
+                            <label for="receiptImage" class="form-label">
+                                <i class="bi bi-image"></i> Chọn ảnh biên lai <span class="text-danger">*</span>
+                            </label>
+                            
+                            <!-- Drop zone -->
+                            <div class="upload-dropzone" id="dropZone" onclick="document.getElementById('receiptImage').click()">
+                                <div id="uploadPlaceholder">
+                                    <i class="bi bi-cloud-arrow-up" style="font-size: 3rem; color: #28a745;"></i>
+                                    <h5 class="mt-2">Kéo thả ảnh vào đây</h5>
+                                    <p class="text-muted">hoặc nhấn để chọn file</p>
+                                    <small class="text-muted">Chấp nhận: JPG, PNG, GIF, WebP (tối đa 5MB)</small>
+                                </div>
+                                <div id="imagePreviewContainer" class="d-none">
+                                    <img id="imagePreview" class="img-fluid rounded" style="max-height: 300px;" />
+                                    <p class="mt-2 text-success"><i class="bi bi-check-circle"></i> Ảnh đã được chọn</p>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearImage(event)">
+                                        <i class="bi bi-x-circle"></i> Chọn ảnh khác
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <input type="file" class="form-control d-none" id="receiptImage" name="receiptImage" 
+                                   accept="image/jpeg,image/png,image/gif,image/webp" required
+                                   onchange="previewImage(this)">
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg" id="submitBtn" disabled>
+                                <i class="bi bi-cloud-upload"></i> Xác nhận upload biên lai
+                            </button>
+                            <a asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.Id" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Upload sau
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-question-circle"></i> Hướng dẫn</h5>
+                </div>
+                <div class="card-body">
+                    <ol class="mb-0">
+                        <li class="mb-2">Chuyển khoản theo thông tin ở trên (đúng số tiền và nội dung CK)</li>
+                        <li class="mb-2">Chụp ảnh màn hình biên lai chuyển khoản thành công</li>
+                        <li class="mb-2">Upload ảnh biên lai ở form bên trên</li>
+                        <li class="mb-2">Hệ thống sẽ <strong>tự động xác nhận</strong> đơn đặt sân của bạn</li>
+                        <li>Nếu gặp vấn đề, liên hệ hotline <strong>1900-xxxx</strong></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Preview image
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                
+                // Validate size
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Kích thước file không được vượt quá 5MB!');
+                    input.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('uploadPlaceholder').classList.add('d-none');
+                    document.getElementById('imagePreviewContainer').classList.remove('d-none');
+                    document.getElementById('submitBtn').disabled = false;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function clearImage(event) {
+            event.stopPropagation();
+            document.getElementById('receiptImage').value = '';
+            document.getElementById('imagePreview').src = '';
+            document.getElementById('uploadPlaceholder').classList.remove('d-none');
+            document.getElementById('imagePreviewContainer').classList.add('d-none');
+            document.getElementById('submitBtn').disabled = true;
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                // Show toast notification
+                const toast = document.createElement('div');
+                toast.className = 'position-fixed bottom-0 end-0 p-3';
+                toast.style.zIndex = '9999';
+                toast.innerHTML = `
+                    <div class="toast show align-items-center text-bg-success border-0" role="alert">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="bi bi-check-circle"></i> Đã sao chép: ${text}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.closest('.position-fixed').remove()"></button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
+            });
+        }
+
+        // Drag and drop
+        const dropZone = document.getElementById('dropZone');
+        
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('receiptImage').files = files;
+                previewImage(document.getElementById('receiptImage'));
+            }
+        });
+
+        // Form submit loading
+        document.getElementById('uploadForm').addEventListener('submit', function() {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Đang upload...';
+        });
+    </script>
+
+    <style>
+        .upload-dropzone {
+            border: 3px dashed #28a745;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8fff8;
+        }
+
+        .upload-dropzone:hover {
+            background: #e8f5e9;
+            border-color: #1b5e20;
+            transform: scale(1.01);
+        }
+
+        .upload-dropzone.dragover {
+            background: #c8e6c9;
+            border-color: #1b5e20;
+            transform: scale(1.02);
+        }
+    </style>
+}

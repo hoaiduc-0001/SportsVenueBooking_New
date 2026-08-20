@@ -1,0 +1,216 @@
+@model IEnumerable<FootballFieldBooking_New.Models.FootballField>
+
+@{
+    ViewData["Title"] = "Danh sách sân bóng";
+    // Lấy CategoryId đang chọn để hiển thị loại sân tương ứng
+    var currentCategoryId = ViewData["CurrentCategory"]?.ToString();
+}
+
+<div class="container my-5">
+    <h2 class="mb-4"><i class="bi bi-list-ul"></i> @ViewData["Title"]</h2>
+
+    <!-- Search & Filter Form -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" id="searchForm">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <input type="text" name="searchTerm" value="@ViewData["CurrentSearch"]"
+                               class="form-control" placeholder="Tìm kiếm sân theo tên, vị trí...">
+                    </div>
+                    <div class="col-md-2">
+                        <select name="categoryId" id="categorySelect" class="form-select">
+                            <option value="">-- Tất cả môn thể thao --</option>
+                            @foreach (var category in ViewBag.Categories)
+                            {
+                                <option value="@category.Id" selected="@(ViewData["CurrentCategory"]?.ToString() == category.Id.ToString())">
+                                    @category.Name
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="fieldTypeId" id="fieldTypeSelect" class="form-select" @(string.IsNullOrEmpty(currentCategoryId) ? "disabled" : "")>
+                            @if (string.IsNullOrEmpty(currentCategoryId))
+                            {
+                                <option value="">-- Chọn môn thể thao trước --</option>
+                            }
+                            else
+                            {
+                                <option value="">-- Tất cả loại sân --</option>
+                                var allFieldTypes = (IEnumerable<FootballFieldBooking_New.Models.FieldType>)ViewBag.FieldTypes;
+                                var filteredTypes = allFieldTypes.Where(ft => ft.CategoryId?.ToString() == currentCategoryId);
+                                @foreach (var type in filteredTypes)
+                                {
+                                    <option value="@type.Id" 
+                                            data-category-id="@type.CategoryId"
+                                            selected="@(ViewData["CurrentFieldType"]?.ToString() == type.Id.ToString())">
+                                        @type.Name (@type.PlayerCount người)
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="sortBy" class="form-select">
+                            <option value="">Sắp xếp</option>
+                            <option value="name" selected="@(ViewData["CurrentSort"]?.ToString() == "name")">Tên A-Z</option>
+                            <option value="price-asc" selected="@(ViewData["CurrentSort"]?.ToString() == "price-asc")">Giá thấp</option>
+                            <option value="price-desc" selected="@(ViewData["CurrentSort"]?.ToString() == "price-desc")">Giá cao</option>
+                            <option value="rating" selected="@(ViewData["CurrentSort"]?.ToString() == "rating")">Đánh giá</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-search"></i> Tìm
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TempData Messages -->
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show">
+            <i class="bi bi-info-circle"></i> @TempData["Info"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Fields Grid -->
+    @if (Model.Any())
+    {
+        <!-- ✅ Show count and filters -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <strong>@Model.Count()</strong> sân được tìm thấy
+                @if (!string.IsNullOrEmpty(ViewData["CurrentSearch"]?.ToString()))
+                {
+                    <span class="text-muted">
+                        cho "<strong>@ViewData["CurrentSearch"]</strong>"
+                    </span>
+                }
+            </div>
+            <div>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-clockwise"></i> Reset bộ lọc
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var field in Model)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <field-card field-id="@field.Id"
+                                field-name="@field.Name"
+                                field-type="@field.FieldType.Name"
+                                field-category="@field.Category.Name"
+                                location="@field.Location"
+                                image-url="@field.ImageUrl"
+                                description="@field.Description"
+                                min-price="@(field.TimeSlots.Any() ? field.TimeSlots.Min(ts => ts.PricePerHour) : 0)"
+                                is-available="@field.IsAvailable"
+                                show-booking-button="true">
+                    </field-card>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center">
+            <i class="bi bi-exclamation-triangle"></i> 
+            @if (!string.IsNullOrEmpty(ViewData["CurrentSearch"]?.ToString()) || ViewData["CurrentFieldType"] != null || ViewData["CurrentCategory"] != null)
+            {
+                <span>Không tìm thấy sân nào phù hợp với tiêu chí tìm kiếm.</span>
+                <br>
+                <a asp-action="Index" class="btn btn-sm btn-primary mt-2">
+                    <i class="bi bi-arrow-clockwise"></i> Xem tất cả sân
+                </a>
+            }
+            else
+            {
+                <span>Chưa có sân bóng nào.</span>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .hover-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2) !important;
+    }
+
+    /* Loading indicator cho dropdown */
+    #fieldTypeSelect.loading {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var currentFieldTypeId = '@ViewData["CurrentFieldType"]';
+
+            // Khi thay đổi danh mục -> lọc loại sân tương ứng qua AJAX
+            $('#categorySelect').on('change', function () {
+                var categoryId = $(this).val();
+                var $fieldTypeSelect = $('#fieldTypeSelect');
+
+                if (!categoryId) {
+                    // Nếu chọn "Tất cả môn thể thao" -> xóa loại sân và disable
+                    $fieldTypeSelect.empty().append('<option value="">-- Chọn môn thể thao trước --</option>').prop('disabled', true);
+                } else {
+                    // Kích hoạt loại sân và load theo môn thể thao đã chọn
+                    $fieldTypeSelect.prop('disabled', false);
+                    loadFieldTypes(categoryId);
+                }
+            });
+
+            function loadFieldTypes(categoryId) {
+                var $fieldTypeSelect = $('#fieldTypeSelect');
+                var url = '@Url.Action("GetFieldTypesByCategory", "FootballFields")';
+
+                if (categoryId) {
+                    url += '?categoryId=' + categoryId;
+                }
+
+                $fieldTypeSelect.addClass('loading');
+
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (data) {
+                        $fieldTypeSelect.empty();
+                        $fieldTypeSelect.append('<option value="">-- Tất cả loại sân --</option>');
+
+                        $.each(data, function (index, item) {
+                            var selected = (item.id.toString() === currentFieldTypeId) ? ' selected' : '';
+                            $fieldTypeSelect.append(
+                                '<option value="' + item.id + '" data-category-id="' + (item.categoryId || '') + '"' + selected + '>' +
+                                item.name + ' (' + item.playerCount + ' người)' +
+                                '</option>'
+                            );
+                        });
+
+                        $fieldTypeSelect.removeClass('loading');
+                    },
+                    error: function () {
+                        $fieldTypeSelect.removeClass('loading');
+                        console.error('Lỗi khi tải danh sách loại sân');
+                    }
+                });
+            }
+        });
+    </script>
+}

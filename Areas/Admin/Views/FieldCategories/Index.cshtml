@@ -1,0 +1,80 @@
+@model IEnumerable<FootballFieldBooking_New.Models.FieldCategory>
+
+@{
+    ViewData["Title"] = "Quản lý danh mục sân";
+}
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h2><i class="bi bi-tags"></i> @ViewData["Title"]</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-action="Create" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Thêm danh mục
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tên danh mục</th>
+                            <th>Mô tả</th>
+                            <th>Số sân</th>
+                            <th>Thứ tự</th>
+                            <th>Trạng thái</th>
+                            <th width="150">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model)
+                        {
+                            <tr>
+                                <td><strong>@category.Name</strong></td>
+                                <td><small class="text-muted">@(category.Description ?? "—")</small></td>
+                                <td>
+                                    <span class="badge bg-secondary">@category.FootballFields.Count sân</span>
+                                </td>
+                                <td>@category.SortOrder</td>
+                                <td>
+                                    @if (category.IsActive)
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Ẩn</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Edit" asp-route-id="@category.Id" class="btn btn-warning" title="Sửa">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@category.Id" class="btn btn-danger" title="Xóa">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i> Chưa có danh mục nào.
+                <a asp-action="Create" class="btn btn-success btn-sm ms-2">
+                    <i class="bi bi-plus"></i> Thêm danh mục đầu tiên
+                </a>
+            </div>
+        }
+    </div>
+</div>

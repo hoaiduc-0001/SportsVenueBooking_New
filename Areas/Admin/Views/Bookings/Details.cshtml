@@ -1,0 +1,366 @@
+@model FootballFieldBooking_New.Models.Booking
+
+@{
+    ViewData["Title"] = "Chi tiết đơn đặt";
+    // ✅ Check if booking can be completed
+    var canComplete = Model.PlayDate.Date <= DateTime.Today;
+}
+
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <!-- Back Button -->
+        <div class="mb-3">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại danh sách
+            </a>
+        </div>
+
+        <!-- Status Alert -->
+        @switch (Model.Status)
+        {
+            case BookingStatus.Pending:
+                <div class="alert alert-warning">
+                    <i class="bi bi-clock-history"></i>
+                    <strong>Đang chờ xác nhận</strong> - Vui lòng xác nhận hoặc hủy đơn.
+                </div>
+                break;
+            case BookingStatus.Confirmed:
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle"></i>
+                    <strong>Đã xác nhận</strong> - Đơn đặt đã được xác nhận thành công.
+                    @if (!canComplete)
+                    {
+                        <br>
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i> Ngày chơi: @Model.PlayDate.ToString("dd/MM/yyyy") - Chưa thể hoàn thành
+                        </small>
+                    }
+                </div>
+                break;
+            case BookingStatus.Cancelled:
+                <div class="alert alert-danger">
+                    <i class="bi bi-x-circle"></i>
+                    <strong>Đã hủy</strong> - Đơn đặt này đã bị hủy.
+                </div>
+                break;
+            case BookingStatus.Completed:
+                <div class="alert alert-info">
+                    <i class="bi bi-check-all"></i>
+                    <strong>Hoàn thành</strong> - Đơn đặt đã hoàn thành.
+                </div>
+                break;
+        }
+
+        <!-- Booking Info -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-receipt"></i> Thông tin đơn đặt #@Model.Id</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5><i class="bi bi-person"></i> Khách hàng</h5>
+                        <dl class="row">
+                            <dt class="col-sm-4">Tên:</dt>
+                            <dd class="col-sm-8">@Model.User.UserName</dd>
+
+                            <dt class="col-sm-4">Email:</dt>
+                            <dd class="col-sm-8">@Model.User.Email</dd>
+
+                            @if (!string.IsNullOrEmpty(Model.User.PhoneNumber))
+                            {
+                                <dt class="col-sm-4">SĐT:</dt>
+                                <dd class="col-sm-8">@Model.User.PhoneNumber</dd>
+                            }
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="bi bi-info-circle"></i> Thông tin đơn</h5>
+                        <dl class="row">
+                            <dt class="col-sm-4">Ngày đặt:</dt>
+                            <dd class="col-sm-8">@Model.BookingDate.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                            <dt class="col-sm-4">Trạng thái:</dt>
+                            <dd class="col-sm-8">
+                                <status-badge status="@Model.Status"></status-badge>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Field Info -->
+                <h5><i class="bi bi-grid"></i> Thông tin sân</h5>
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <dl class="row">
+                            <dt class="col-sm-3">Sân:</dt>
+                            <dd class="col-sm-9">
+                                <strong>@Model.FootballField.Name</strong>
+                                <span class="badge bg-success">@Model.FootballField.FieldType.Name</span>
+                            </dd>
+
+                            <dt class="col-sm-3">Vị trí:</dt>
+                            <dd class="col-sm-9">@Model.FootballField.Location</dd>
+
+                            <dt class="col-sm-3">Ngày chơi:</dt>
+                            <dd class="col-sm-9">
+                                <strong>@Model.PlayDate.ToString("dd/MM/yyyy")</strong>
+                                (@Model.PlayDate.ToString("dddd", new System.Globalization.CultureInfo("vi-VN")))
+                            </dd>
+
+                            <dt class="col-sm-3">Giờ chơi:</dt>
+                            <dd class="col-sm-9">
+                                <strong>@Model.TimeSlot.StartTime.ToString(@"hh\:mm") - @Model.TimeSlot.EndTime.ToString(@"hh\:mm")</strong>
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-4">
+                        <img src="@Model.FootballField.ImageUrl" class="img-fluid rounded"
+                             alt="@Model.FootballField.Name"
+                             onerror="this.src='/images/default-field.jpg'">
+                    </div>
+                </div>
+
+                <!-- Purchased Amenities -->
+                @if (Model.BookingAmenities != null && Model.BookingAmenities.Any())
+                {
+                    <div class="mb-3">
+                        <h5><i class="bi bi-basket3"></i> Tiện ích & Dịch vụ đi kèm</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered bg-light">
+                                <thead class="table-secondary">
+                                    <tr>
+                                        <th>Tên tiện ích</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.BookingAmenities)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <i class="bi @(item.Amenity?.IconClass ?? "bi-box-seam") text-primary me-1"></i>
+                                                @(item.Amenity?.Name ?? "Tiện ích")
+                                            </td>
+                                            <td class="text-center fw-bold">@item.Quantity</td>
+                                            <td class="text-end">@item.UnitPrice.ToString("N0") VNĐ</td>
+                                            <td class="text-end fw-bold text-success">@item.TotalPrice.ToString("N0") VNĐ</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+
+                <hr>
+
+                <!-- Payment Info -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5><i class="bi bi-cash-coin"></i> Thanh toán</h5>
+                        <dl class="row">
+                            <dt class="col-sm-4">Tổng tiền:</dt>
+                            <dd class="col-sm-8">
+                                <h4 class="text-success mb-0">@Model.TotalPrice.ToString("N0") VNĐ</h4>
+                            </dd>
+
+                            <dt class="col-sm-4">Trạng thái:</dt>
+                            <dd class="col-sm-8">
+                                @if (Model.Payment != null && Model.Payment.IsPaid)
+                                {
+                                    <span class="badge bg-success fs-6">Đã thanh toán</span>
+                                    <p class="mb-0 mt-2">
+                                        <small>
+                                            Phương thức: @Model.Payment.Method<br>
+                                            Ngày: @Model.Payment.PaymentDate.ToString("dd/MM/yyyy HH:mm")
+                                        </small>
+                                    </p>
+
+                                    @if (Model.Payment.DepositType != DepositType.None)
+                                    {
+                                        <div class="mt-2">
+                                            @if (Model.Payment.DepositType == DepositType.Percent50)
+                                            {
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-percent"></i> Đặt cọc 50%
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-primary">
+                                                    <i class="bi bi-percent"></i> Thanh toán 100%
+                                                </span>
+                                            }
+                                            <p class="mb-0 mt-1">
+                                                <small>
+                                                    Số tiền đặt cọc: <strong class="text-primary">@Model.Payment.DepositAmount.ToString("N0") VNĐ</strong>
+                                                </small>
+                                            </p>
+                                        </div>
+                                    }
+                                }
+                                else if (Model.Payment != null && Model.Payment.Method == PaymentMethod.BankTransfer)
+                                {
+                                    <span class="badge bg-info text-dark fs-6">
+                                        <i class="bi bi-bank"></i> Chờ chuyển khoản
+                                    </span>
+                                    @if (Model.Payment.DepositType != DepositType.None)
+                                    {
+                                        <p class="mb-0 mt-1">
+                                            <small>
+                                                Cần chuyển: <strong class="text-danger">@Model.Payment.DepositAmount.ToString("N0") VNĐ</strong>
+                                                (@(Model.Payment.DepositType == DepositType.Percent50 ? "50%" : "100%"))
+                                            </small>
+                                        </p>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark fs-6">Chưa thanh toán</span>
+                                }
+                            </dd>
+                        </dl>
+
+                        @* Hiển thị ảnh biên lai cho Admin *@
+                        @if (Model.Payment != null && !string.IsNullOrEmpty(Model.Payment.ReceiptImageUrl))
+                        {
+                            <div class="mt-2">
+                                <h6><i class="bi bi-image"></i> Biên lai chuyển khoản</h6>
+                                <a href="@Model.Payment.ReceiptImageUrl" target="_blank">
+                                    <img src="@Model.Payment.ReceiptImageUrl" class="img-fluid rounded border" 
+                                         alt="Biên lai chuyển khoản" style="max-height: 250px; cursor: pointer;"
+                                         title="Nhấn để xem ảnh gốc">
+                                </a>
+                                <p class="mt-1 mb-0">
+                                    <small class="text-muted">
+                                        <i class="bi bi-check-circle text-success"></i> 
+                                        Biên lai đã được upload - Đơn tự động xác nhận
+                                    </small>
+                                </p>
+                            </div>
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        {
+                            <h5><i class="bi bi-chat-left-text"></i> Ghi chú</h5>
+                            <p class="border p-3 bg-light rounded">@Model.Notes</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card shadow">
+            <div class="card-body">
+                <div class="row g-2">
+                    @if (Model.Status == BookingStatus.Pending)
+                    {
+                        <div class="col-md-6">
+                            <form asp-action="Confirm" asp-route-id="@Model.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-success w-100 btn-lg"
+                                        onclick="return confirm('Xác nhận đơn đặt này?')">
+                                    <i class="bi bi-check-circle"></i> Xác nhận đơn
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-danger w-100 btn-lg"
+                                    data-bs-toggle="modal" data-bs-target="#cancelModal">
+                                <i class="bi bi-x-circle"></i> Hủy đơn
+                            </button>
+                        </div>
+                    }
+
+                    @if (Model.Status == BookingStatus.Confirmed)
+                    {
+                        <div class="col-md-6">
+                            @if (canComplete)
+                            {
+                                <form asp-action="Complete" asp-route-id="@Model.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-primary w-100 btn-lg"
+                                            onclick="return confirm('Xác nhận hoàn thành đơn này?')">
+                                        <i class="bi bi-check-all"></i> Hoàn thành
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-secondary w-100 btn-lg" disabled
+                                        title="Chưa đến ngày chơi">
+                                    <i class="bi bi-clock"></i> Chưa thể hoàn thành
+                                </button>
+                                <small class="text-muted d-block mt-2 text-center">
+                                    Ngày chơi: @Model.PlayDate.ToString("dd/MM/yyyy")
+                                </small>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-danger w-100 btn-lg"
+                                    data-bs-toggle="modal" data-bs-target="#cancelModal">
+                                <i class="bi bi-x-circle"></i> Hủy đơn
+                            </button>
+                        </div>
+                    }
+
+                    @if (Model.Status == BookingStatus.Cancelled || Model.Status == BookingStatus.Pending)
+                    {
+                        <div class="col-md-12">
+                            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger w-100"
+                                        onclick="return confirm('⚠️ Xóa vĩnh viễn đơn này?\nHành động không thể hoàn tác!')">
+                                    <i class="bi bi-trash"></i> Xóa đơn
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ Cancel Modal - Made reason required -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Hủy đơn đặt #@Model.Id</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    @if (Model.Payment != null && Model.Payment.IsPaid)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Lưu ý:</strong> Đơn này đã thanh toán. Cần xử lý hoàn tiền!
+                        </div>
+                    }
+                    <div class="mb-3">
+                        <label class="form-label">Lý do hủy: <span class="text-danger">*</span></label>
+                        <textarea name="reason" class="form-control" rows="3"
+                                  placeholder="Nhập lý do hủy đơn..." required></textarea>
+                        <small class="text-muted">Lý do hủy là bắt buộc</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle"></i> Xác nhận hủy
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

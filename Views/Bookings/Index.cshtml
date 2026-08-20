@@ -1,0 +1,276 @@
+﻿@model IEnumerable<FootballFieldBooking_New.Models.Booking>
+
+@{
+    ViewData["Title"] = "Lịch sử đặt sân";
+}
+
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-clock-history me-2"></i>Lịch sử đặt sân</h2>
+            <p class="text-muted mb-0">Quản lý tất cả đơn đặt sân của bạn</p>
+        </div>
+        <div>
+            <a asp-controller="FootballFields" asp-action="Index" class="btn btn-success">
+                <i class="bi bi-plus-circle me-2"></i>Đặt sân mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card bg-gradient-primary">
+                <div class="stat-icon">
+                    <i class="bi bi-list-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h6>Tổng đơn</h6>
+                    <h2>@Model.Count()</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-gradient-warning">
+                <div class="stat-icon">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div class="stat-info">
+                    <h6>Chờ xác nhận</h6>
+                    <h2>@ViewBag.PendingCount</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-gradient-success">
+                <div class="stat-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h6>Đã xác nhận</h6>
+                    <h2>@ViewBag.ConfirmedCount</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-gradient-info">
+                <div class="stat-icon">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <div class="stat-info">
+                    <h6>Hoàn thành</h6>
+                    <h2>@Model.Count(b => b.Status == BookingStatus.Completed)</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white border-bottom">
+            <h6 class="mb-0">
+                <i class="bi bi-funnel me-2"></i>Lọc & Sắp xếp
+            </h6>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Trạng thái</label>
+                        <select name="status" class="form-select">
+                            <option value="">-- Tất cả trạng thái --</option>
+                            <option value="@BookingStatus.Pending" selected="@(ViewData["CurrentStatus"]?.ToString() == BookingStatus.Pending.ToString())">Chờ xác nhận</option>
+                            <option value="@BookingStatus.Confirmed" selected="@(ViewData["CurrentStatus"]?.ToString() == BookingStatus.Confirmed.ToString())">Đã xác nhận</option>
+                            <option value="@BookingStatus.Completed" selected="@(ViewData["CurrentStatus"]?.ToString() == BookingStatus.Completed.ToString())">Hoàn thành</option>
+                            <option value="@BookingStatus.Cancelled" selected="@(ViewData["CurrentStatus"]?.ToString() == BookingStatus.Cancelled.ToString())">Đã hủy</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Sắp xếp</label>
+                        <select name="sortBy" class="form-select">
+                            <option value="">-- Sắp xếp theo --</option>
+                            <option value="newest" selected="@(ViewData["CurrentSort"]?.ToString() == "newest")">Mới nhất</option>
+                            <option value="oldest" selected="@(ViewData["CurrentSort"]?.ToString() == "oldest")">Cũ nhất</option>
+                            <option value="playdate" selected="@(ViewData["CurrentSort"]?.ToString() == "playdate")">Ngày chơi</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-filter me-2"></i>Lọc
+                        </button>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">&nbsp;</label>
+                        <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bookings Table -->
+    @if (Model.Any())
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">
+                        <i class="bi bi-list-ul me-2"></i>Danh sách đơn đặt
+                    </h6>
+                    <span class="badge bg-primary">@Model.Count() đơn</span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Sân</th>
+                                <th>Ngày chơi</th>
+                                <th>Giờ</th>
+                                <th>Giá tiền</th>
+                                <th>Trạng thái</th>
+                                <th class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var booking in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong class="text-primary">#@booking.Id</strong>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>@booking.FootballField.Name</strong>
+                                            <br>
+                                            <small class="text-muted">@booking.FootballField.FieldType.Name</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        @booking.PlayDate.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-clock me-1"></i>
+                                        @booking.TimeSlot.StartTime.ToString(@"hh\:mm") - @booking.TimeSlot.EndTime.ToString(@"hh\:mm")
+                                    </td>
+                                    <td>
+                                        <price amount="@booking.TotalPrice" color="success"></price>
+                                    </td>
+                                    <td>
+                                        <status-badge status="@booking.Status" show-icon="true"></status-badge>
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="Details" asp-route-id="@booking.Id" 
+                                           class="btn btn-sm btn-outline-info">
+                                            <i class="bi bi-eye"></i> Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-light">
+                <small class="text-muted">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Hiển thị @Model.Count() đơn đặt
+                </small>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Empty State -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-calendar-x text-muted" style="font-size: 5rem; opacity: 0.3;"></i>
+                <h4 class="mt-4 mb-2">Chưa có lịch đặt sân</h4>
+                <p class="text-muted mb-4">
+                    Bạn chưa đặt sân nào. Hãy tìm và đặt sân yêu thích của bạn ngay!
+                </p>
+                <a asp-controller="FootballFields" asp-action="Index" class="btn btn-success btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i>Đặt sân ngay
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .stat-card {
+        padding: 1.5rem;
+        border-radius: 1rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        opacity: 0.8;
+    }
+
+    .stat-info h6 {
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+        opacity: 0.9;
+        font-weight: 500;
+    }
+
+    .stat-info h2 {
+        margin-bottom: 0;
+        font-weight: bold;
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+
+    .card {
+        border-radius: 1rem;
+    }
+
+    .table thead th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.875rem;
+        letter-spacing: 0.5px;
+    }
+
+    .table tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+        transform: scale(1.01);
+    }
+</style>

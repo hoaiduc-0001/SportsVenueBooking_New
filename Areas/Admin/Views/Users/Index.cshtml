@@ -1,0 +1,301 @@
+﻿@model IEnumerable<FootballFieldBooking_New.Areas.Admin.Controllers.UserViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+}
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1"><i class="bi bi-people me-2"></i>Quản lý người dùng</h2>
+        <p class="text-muted mb-0">Quản lý tất cả tài khoản trong hệ thống</p>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-success">
+            <i class="bi bi-person-plus me-2"></i>Thêm người dùng mới
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Tổng người dùng</h6>
+                        <h2 class="mb-1 mt-2">@Model.Count()</h2>
+                        <small class="text-white-50">Toàn hệ thống</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-people-fill" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Admin</h6>
+                        <h2 class="mb-1 mt-2">@Model.Count(u => u.Roles.Contains("Admin"))</h2>
+                        <small class="text-white-50">Quản trị viên</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-shield-check" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Khách hàng</h6>
+                        <h2 class="mb-1 mt-2">@Model.Count(u => u.Roles.Contains("Customer"))</h2>
+                        <small class="text-white-50">Người dùng thường</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-person-badge" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Bị khóa</h6>
+                        <h2 class="mb-1 mt-2">@Model.Count(u => u.LockoutEnd != null && u.LockoutEnd > DateTimeOffset.Now)</h2>
+                        <small class="text-white-50">Tài khoản khóa</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-lock-fill" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search & Filter Card -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Tìm kiếm & Lọc</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="Index" method="get">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="searchTerm" value="@ViewData["CurrentSearch"]"
+                               class="form-control" placeholder="Tìm theo email, username, tên...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="role" class="form-select">
+                        <option value="">-- Tất cả vai trò --</option>
+                        <option value="Admin" selected="@(ViewData["CurrentRole"]?.ToString() == "Admin")">
+                            <i class="bi bi-shield"></i> Admin
+                        </option>
+                        <option value="Customer" selected="@(ViewData["CurrentRole"]?.ToString() == "Customer")">
+                            Customer
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select">
+                        <option value="">-- Trạng thái --</option>
+                        <option value="active">Hoạt động</option>
+                        <option value="locked">Đã khóa</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i> Tìm
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Users Table Card -->
+<div class="card table-card shadow-sm">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-table me-2"></i>Danh sách người dùng</h5>
+            <span class="badge bg-primary">@Model.Count() người dùng</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>
+                                <i class="bi bi-person me-1"></i>Thông tin
+                            </th>
+                            <th>
+                                <i class="bi bi-envelope me-1"></i>Email
+                            </th>
+                            <th>
+                                <i class="bi bi-phone me-1"></i>SĐT
+                            </th>
+                            <th>
+                                <i class="bi bi-award me-1"></i>Vai trò
+                            </th>
+                            <th>
+                                <i class="bi bi-activity me-1"></i>Trạng thái
+                            </th>
+                            <th>
+                                <i class="bi bi-calendar me-1"></i>Ngày tạo
+                            </th>
+                            <th width="150" class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar me-2">
+                                            <i class="bi bi-person-circle text-muted" style="font-size: 2rem;"></i>
+                                        </div>
+                                        <div>
+                                            <strong class="d-block">@user.FullName</strong>
+                                            <small class="text-muted">@user.UserName</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="d-block">@user.Email</span>
+                                    @if (user.EmailConfirmed)
+                                    {
+                                        <small class="text-success">
+                                            <i class="bi bi-check-circle-fill"></i> Đã xác thực
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-warning">
+                                            <i class="bi bi-exclamation-circle"></i> Chưa xác thực
+                                        </small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(user.PhoneNumber))
+                                    {
+                                        <span>@user.PhoneNumber</span>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted">Chưa cập nhật</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.Roles.Contains("Admin"))
+                                    {
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-shield-fill-check"></i> Admin
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info">
+                                            <i class="bi bi-person"></i> Customer
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.LockoutEnd != null && user.LockoutEnd > DateTimeOffset.Now)
+                                    {
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-lock-fill"></i> Đã khóa
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle-fill"></i> Hoạt động
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <small>@user.CreatedDate.ToString("dd/MM/yyyy")</small>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-action="Details" asp-route-id="@user.Id"
+                                           class="btn btn-outline-info" title="Xem chi tiết">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@user.Id"
+                                           class="btn btn-outline-warning" title="Chỉnh sửa">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@user.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('⚠️ Xác nhận xóa người dùng @user.UserName?\n\n• Email: @user.Email\n• Vai trò: @string.Join(", ", user.Roles)\n\nHành động này không thể hoàn tác!')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+                <p class="text-muted mt-3 mb-0">Không tìm thấy người dùng nào</p>
+                <small class="text-muted">Thử thay đổi bộ lọc hoặc tìm kiếm</small>
+            </div>
+        }
+    </div>
+    @if (Model.Any())
+    {
+        <div class="card-footer bg-light">
+            <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                    Hiển thị <strong>@Model.Count()</strong> người dùng
+                </small>
+                <div>
+                    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise"></i> Làm mới
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-submit form on select change
+        $('select[name="role"], select[name="status"]').on('change', function() {
+            $(this).closest('form').submit();
+        });
+    </script>
+}

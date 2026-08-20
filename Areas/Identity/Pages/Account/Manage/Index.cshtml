@@ -1,0 +1,244 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Cài đặt tài khoản";
+    ViewData["ActivePage"] = ManageNavPages.Index;
+}
+
+<div class="container my-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-gear me-2"></i>Cài đặt tài khoản</h2>
+            <p class="text-muted mb-0">Quản lý thông tin đăng nhập và bảo mật</p>
+        </div>
+    </div>
+
+    <partial name="_StatusMessage" for="StatusMessage" />
+
+    <div class="row g-4">
+        <!-- Sidebar Menu -->
+        <div class="col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h6 class="mb-0"><i class="bi bi-list-ul me-2"></i>Danh mục</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a class="list-group-item list-group-item-action active" asp-page="./Index">
+                        <i class="bi bi-person-circle me-2"></i>Thông tin cơ bản
+                    </a>
+                    <a class="list-group-item list-group-item-action" asp-page="./Email">
+                        <i class="bi bi-envelope me-2"></i>Quản lý Email
+                    </a>
+                    <a class="list-group-item list-group-item-action" asp-page="./ChangePassword">
+                        <i class="bi bi-key me-2"></i>Đổi mật khẩu
+                    </a>
+                    <a class="list-group-item list-group-item-action" asp-page="./TwoFactorAuthentication">
+                        <i class="bi bi-shield-check me-2"></i>Xác thực 2 lớp
+                    </a>
+                    <a class="list-group-item list-group-item-action" asp-page="./PersonalData">
+                        <i class="bi bi-file-earmark-person me-2"></i>Dữ liệu cá nhân
+                    </a>
+                    <a class="list-group-item list-group-item-action text-success" asp-controller="Profile" asp-action="Index" asp-area="">
+                        <i class="bi bi-person-badge me-2"></i>Hồ sơ cá nhân
+                    </a>
+                </div>
+            </div>
+
+            <!-- Security Tips -->
+            <div class="card shadow-sm border-warning mt-3">
+                <div class="card-body">
+                    <h6 class="text-warning">
+                        <i class="bi bi-shield-exclamation me-2"></i>Lời khuyên bảo mật
+                    </h6>
+                    <ul class="small mb-0 ps-3">
+                        <li>Sử dụng mật khẩu mạnh</li>
+                        <li>Bật xác thực 2 lớp</li>
+                        <li>Không chia sẻ mật khẩu</li>
+                        <li>Đổi mật khẩu định kỳ</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-circle me-2"></i>Thông tin cơ bản
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form id="profile-form" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3" role="alert"></div>
+
+                        <!-- Username -->
+                        <div class="mb-4">
+                            <label asp-for="Username" class="form-label fw-semibold">
+                                <i class="bi bi-person me-1"></i>Tên đăng nhập
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+                                <input asp-for="Username" class="form-control" disabled />
+                            </div>
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle"></i> Tên đăng nhập không thể thay đổi
+                            </small>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="mb-4">
+                            <label asp-for="Input.PhoneNumber" class="form-label fw-semibold">
+                                <i class="bi bi-phone me-1"></i>Số điện thoại
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-telephone"></i>
+                                </span>
+                                <input asp-for="Input.PhoneNumber" class="form-control" 
+                                       placeholder="0912345678" />
+                            </div>
+                            <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Info Alert -->
+                        <div class="alert alert-info alert-modern mb-4">
+                            <div class="alert-icon">
+                                <i class="bi bi-info-circle-fill"></i>
+                            </div>
+                            <div class="alert-content">
+                                <strong>Lưu ý:</strong>
+                                <p class="mb-0">Để cập nhật thông tin cá nhân chi tiết (họ tên, địa chỉ, avatar...), vui lòng truy cập 
+                                    <a asp-controller="Profile" asp-action="Index" asp-area="" class="alert-link">Hồ sơ cá nhân</a>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button id="update-profile-button" type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle me-2"></i>Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="row g-3 mt-3">
+                <div class="col-md-4">
+                    <div class="card card-hover border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-envelope-check text-success mb-3" style="font-size: 2.5rem;"></i>
+                            <h6>Quản lý Email</h6>
+                            <p class="text-muted small mb-3">Xác thực và thay đổi email</p>
+                            <a asp-page="./Email" class="btn btn-sm btn-outline-success">
+                                Truy cập <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card card-hover border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-key text-warning mb-3" style="font-size: 2.5rem;"></i>
+                            <h6>Đổi mật khẩu</h6>
+                            <p class="text-muted small mb-3">Cập nhật mật khẩu mới</p>
+                            <a asp-page="./ChangePassword" class="btn btn-sm btn-outline-warning">
+                                Truy cập <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card card-hover border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-shield-check text-primary mb-3" style="font-size: 2.5rem;"></i>
+                            <h6>Xác thực 2 lớp</h6>
+                            <p class="text-muted small mb-3">Tăng cường bảo mật</p>
+                            <a asp-page="./TwoFactorAuthentication" class="btn btn-sm btn-outline-primary">
+                                Truy cập <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    }
+
+    .list-group-item {
+        transition: all 0.3s ease;
+        border-left: 3px solid transparent;
+    }
+
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+        border-left-color: #0d6efd;
+        padding-left: 1.5rem;
+    }
+
+    .list-group-item.active {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        border-left-color: #fff;
+    }
+
+    .card-hover {
+        transition: all 0.3s ease;
+    }
+
+    .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important;
+    }
+
+    .alert-modern {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        border: none;
+        border-radius: 0.75rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .alert-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .alert-content {
+        flex: 1;
+    }
+
+    .input-group-text {
+        border-right: none;
+    }
+
+    .input-group .form-control {
+        border-left: none;
+    }
+
+    .input-group:focus-within .input-group-text {
+        border-color: #0d6efd;
+        background: rgba(13, 110, 253, 0.1);
+    }
+
+    .input-group:focus-within .form-control {
+        border-color: #0d6efd;
+    }
+</style>

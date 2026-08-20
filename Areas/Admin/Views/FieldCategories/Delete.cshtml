@@ -1,0 +1,43 @@
+@model FootballFieldBooking_New.Models.FieldCategory
+
+@{
+    ViewData["Title"] = "Xóa danh mục";
+}
+
+<div class="row">
+    <div class="col-lg-6 offset-lg-3">
+        <div class="card shadow-lg border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Xác nhận xóa</h4>
+            </div>
+            <div class="card-body p-4">
+                <p>Bạn có chắc muốn xóa danh mục <strong>@Model.Name</strong>?</p>
+
+                @if (Model.FootballFields.Any())
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Danh mục này đang có <strong>@Model.FootballFields.Count</strong> sân. Không thể xóa.
+                    </div>
+                    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                }
+                else
+                {
+                    <dl class="row">
+                        <dt class="col-sm-4">Mô tả</dt>
+                        <dd class="col-sm-8">@(Model.Description ?? "—")</dd>
+                    </dl>
+
+                    <form asp-action="Delete" method="post" class="d-flex gap-2">
+                        <input type="hidden" asp-for="Id" />
+                        @Html.AntiForgeryToken()
+                        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i>Xóa danh mục
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,370 @@
+@{
+    var currentPeriod = ViewData["CurrentPeriod"]?.ToString() ?? "month";
+    var periodDisplay = ViewData["PeriodDisplay"]?.ToString() ?? "Tháng này";
+}
+
+<!-- Page Header & Date Filter Bar -->
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-body p-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h3 class="mb-1 fw-bold text-success"><i class="bi bi-speedometer2 me-2"></i>Dashboard Tổng Quan</h3>
+                <span class="badge bg-soft-success text-success fs-6 fw-normal border border-success">
+                    <i class="bi bi-calendar-range me-1"></i> @periodDisplay
+                </span>
+            </div>
+
+            <!-- Date Filter Form -->
+            <form asp-action="Index" method="get" id="dashboardFilterForm" class="d-flex flex-wrap align-items-center gap-2">
+                <input type="hidden" name="period" id="periodInput" value="@currentPeriod" />
+                
+                <!-- Quick Preset Buttons -->
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn @(currentPeriod == "today" ? "btn-success" : "btn-outline-secondary")" onclick="setPeriod('today')">Hôm nay</button>
+                    <button type="button" class="btn @(currentPeriod == "7days" ? "btn-success" : "btn-outline-secondary")" onclick="setPeriod('7days')">7 ngày</button>
+                    <button type="button" class="btn @(currentPeriod == "month" ? "btn-success" : "btn-outline-secondary")" onclick="setPeriod('month')">Tháng này</button>
+                    <button type="button" class="btn @(currentPeriod == "lastmonth" ? "btn-success" : "btn-outline-secondary")" onclick="setPeriod('lastmonth')">Tháng trước</button>
+                    <button type="button" class="btn @(currentPeriod == "year" ? "btn-success" : "btn-outline-secondary")" onclick="setPeriod('year')">Năm nay</button>
+                    <button type="button" class="btn @(currentPeriod == "custom" ? "btn-success" : "btn-outline-secondary")" onclick="toggleCustomDates()">Tùy chỉnh</button>
+                </div>
+
+                <!-- Custom Date Inputs -->
+                <div id="customDateGroup" class="d-flex align-items-center gap-1 @(currentPeriod == "custom" ? "" : "d-none")">
+                    <input type="date" name="fromDate" id="fromDate" class="form-control form-control-sm" value="@ViewData["FromDate"]" />
+                    <span>-</span>
+                    <input type="date" name="toDate" id="toDate" class="form-control form-control-sm" value="@ViewData["ToDate"]" />
+                    <button type="submit" class="btn btn-sm btn-primary px-3"><i class="bi bi-filter"></i> Lọc</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.Stats != null)
+{
+    var stats = ViewBag.Stats;
+
+    <!-- Statistics Cards - Row 1 -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0 text-white-50 text-uppercase">Tổng sân</h6>
+                            <h2 class="mb-1 mt-2">@(stats.TotalFields ?? 0)</h2>
+                            <small class="text-white-50">Đang hoạt động</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-grid" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-gradient-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0 text-white-50 text-uppercase">Tổng đặt sân</h6>
+                            <h2 class="mb-1 mt-2">@(stats.TotalBookings ?? 0)</h2>
+                            <small class="text-white-50">Toàn thời gian</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-calendar-check" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-gradient-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0 text-white-50 text-uppercase">Chờ xác nhận</h6>
+                            <h2 class="mb-1 mt-2">@(stats.PendingBookings ?? 0)</h2>
+                            <small class="text-white-50">Cần xử lý</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-clock-history" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card stat-card bg-gradient-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0 text-white-50 text-uppercase">Hôm nay</h6>
+                            <h2 class="mb-1 mt-2">@(stats.TodayBookings ?? 0)</h2>
+                            <small class="text-white-50">Đặt trong ngày</small>
+                        </div>
+                        <div>
+                            <i class="bi bi-calendar-event" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card card-hover">
+                <div class="card-body text-center">
+                    <i class="bi bi-cash-coin text-success" style="font-size: 2rem;"></i>
+                    <h6 class="text-muted mt-2 mb-1">Doanh thu hôm nay</h6>
+                    <h3 class="text-success mb-0">@((stats.TodayRevenue ?? 0).ToString("N0")) ₫</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card card-hover">
+                <div class="card-body text-center">
+                    <i class="bi bi-graph-up-arrow text-primary" style="font-size: 2rem;"></i>
+                    <h6 class="text-muted mt-2 mb-1">Tổng doanh thu</h6>
+                    <h3 class="text-primary mb-0">@((stats.TotalRevenue ?? 0).ToString("N0")) ₫</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning alert-modern">
+        <div class="alert-icon">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <div class="alert-content">
+            <strong>Cảnh báo!</strong>
+            <p class="mb-0">Không thể tải dữ liệu thống kê</p>
+        </div>
+    </div>
+}
+
+<!-- USER MANAGEMENT SECTION -->
+<div class="mb-3">
+    <h4 class="mb-0"><i class="bi bi-people me-2"></i>Quản lý người dùng</h4>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Tổng người dùng</h6>
+                        <h2 class="mb-1 mt-2">@(ViewBag.TotalUsers ?? 0)</h2>
+                        <small class="text-white-50">Toàn hệ thống</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-person-circle" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Admin</h6>
+                        <h2 class="mb-1 mt-2">@(ViewBag.AdminCount ?? 0)</h2>
+                        <a href="/Admin/Users?role=Admin" class="text-white text-decoration-none small">
+                            Xem chi tiết <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <i class="bi bi-shield-check" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Khách hàng</h6>
+                        <h2 class="mb-1 mt-2">@(ViewBag.CustomerCount ?? 0)</h2>
+                        <a href="/Admin/Users?role=Customer" class="text-white text-decoration-none small">
+                            Xem chi tiết <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div>
+                        <i class="bi bi-people-fill" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card bg-gradient-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0 text-white-50 text-uppercase">Mới (7 ngày)</h6>
+                        <h2 class="mb-1 mt-2">@(ViewBag.NewUsersCount ?? 0)</h2>
+                        <small class="text-white-50">Người dùng mới</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-person-plus" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Action -->
+<div class="mb-4">
+    <a asp-controller="Users" asp-action="Index" class="btn btn-success">
+        <i class="bi bi-person-gear me-2"></i>Quản lý tất cả người dùng
+    </a>
+</div>
+
+<!-- Recent Activity & Stats -->
+<div class="row g-3 mb-4">
+    <!-- Recent Bookings -->
+    <div class="col-lg-8">
+        <div class="card table-card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Đơn đặt gần đây</h5>
+                    <a asp-area="Admin" asp-controller="Bookings" asp-action="Index" class="btn btn-sm btn-outline-success">
+                        Xem tất cả <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                @if (ViewBag.RecentBookings != null && ViewBag.RecentBookings.Count > 0)
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Khách hàng</th>
+                                    <th>Sân</th>
+                                    <th>Ngày</th>
+                                    <th>Trạng thái</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var booking in ViewBag.RecentBookings)
+                                {
+                                    <tr>
+                                        <td><strong class="text-primary">#@booking.Id</strong></td>
+                                        <td>
+                                            <small>@(booking.User?.Email ?? "N/A")</small>
+                                        </td>
+                                        <td>
+                                            <strong>@(booking.FootballField?.Name ?? "N/A")</strong>
+                                        </td>
+                                        <td>
+                                            <small>@booking.PlayDate.ToString("dd/MM/yyyy")</small>
+                                        </td>
+                                        <td>
+                                            <status-badge status="@booking.Status" show-icon="false"></status-badge>
+                                        </td>
+                                        <td>
+                                            <a asp-controller="Bookings" asp-action="Details" asp-route-id="@booking.Id" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2 mb-0">Chưa có đơn đặt nào</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Fields -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-trophy me-2"></i>Sân phổ biến</h5>
+            </div>
+            <div class="card-body p-0">
+                @if (ViewBag.PopularFields != null && ViewBag.PopularFields.Count > 0)
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var item in ViewBag.PopularFields)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">@(item.Field?.Name ?? "N/A")</h6>
+                                        <small class="text-muted">
+                                            <i class="bi bi-tag me-1"></i>@(item.Field?.FieldType?.Name ?? "N/A")
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-success rounded-pill ms-2">
+                                        @(item.BookingCount ?? 0) <i class="bi bi-graph-up ms-1"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-graph-down text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2 mb-0">Chưa có dữ liệu</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        function setPeriod(period) {
+            document.getElementById('periodInput').value = period;
+            if (period !== 'custom') {
+                document.getElementById('dashboardFilterForm').submit();
+            } else {
+                document.getElementById('customDateGroup').classList.remove('d-none');
+            }
+        }
+
+        function toggleCustomDates() {
+            const customGroup = document.getElementById('customDateGroup');
+            document.getElementById('periodInput').value = 'custom';
+            customGroup.classList.remove('d-none');
+        }
+
+        $(document).ready(function() {
+            $('.stat-card, .card').addClass('animate-fade-in');
+            console.log('✅ Dashboard loaded successfully');
+        });
+    </script>
+}

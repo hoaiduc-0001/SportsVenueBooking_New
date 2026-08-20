@@ -1,0 +1,476 @@
+﻿@model FootballFieldBooking_New.Controllers.EditProfileViewModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa thông tin";
+}
+
+<div class="container my-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-person-gear me-2"></i>Chỉnh sửa hồ sơ</h2>
+            <p class="text-muted mb-0">Cập nhật thông tin cá nhân của bạn</p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                        <!-- Account Information Section -->
+                        <div class="section-header mb-4">
+                            <h5 class="text-success mb-2">
+                                <i class="bi bi-person-badge me-2"></i>Thông tin tài khoản
+                            </h5>
+                            <hr>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-envelope me-1"></i>Email
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+                                <input type="text" value="@Model.Email" class="form-control" disabled />
+                            </div>
+                            <input type="hidden" asp-for="Email" />
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle"></i> Email không thể thay đổi
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="PhoneNumber" class="form-label fw-semibold">
+                                <i class="bi bi-phone me-1"></i>Số điện thoại
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-telephone"></i>
+                                </span>
+                                <input asp-for="PhoneNumber" class="form-control" 
+                                       placeholder="0912345678" 
+                                       pattern="[0-9]{10,11}" 
+                                       title="Số điện thoại phải có 10-11 chữ số" />
+                            </div>
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Personal Information Section -->
+                        <div class="section-header mb-4 mt-5">
+                            <h5 class="text-success mb-2">
+                                <i class="bi bi-person-vcard me-2"></i>Thông tin cá nhân
+                            </h5>
+                            <hr>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="FullName" class="form-label fw-semibold">
+                                <i class="bi bi-person me-1"></i>Họ và tên <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="FullName" class="form-control" 
+                                   placeholder="Nguyễn Văn A" 
+                                   minlength="3" 
+                                   maxlength="100" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Address Section -->
+                        <div class="section-header mb-3">
+                            <h6 class="text-success mb-2">
+                                <i class="bi bi-geo-alt me-2"></i>Địa chỉ
+                            </h6>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="Province" class="form-label fw-semibold">
+                                    Tỉnh/Thành phố
+                                </label>
+                                <select asp-for="Province" id="provinceSelect" class="form-select">
+                                    <option value="">-- Chọn Tỉnh/TP --</option>
+                                </select>
+                                <span asp-validation-for="Province" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="District" class="form-label fw-semibold">
+                                    Quận/Huyện
+                                </label>
+                                <select asp-for="District" id="districtSelect" class="form-select" disabled>
+                                    <option value="">-- Chọn Quận/Huyện --</option>
+                                </select>
+                                <span asp-validation-for="District" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-12">
+                                <label asp-for="Ward" class="form-label fw-semibold">
+                                    Phường/Xã
+                                </label>
+                                <select asp-for="Ward" id="wardSelect" class="form-select" disabled>
+                                    <option value="">-- Chọn Phường/Xã --</option>
+                                </select>
+                                <span asp-validation-for="Ward" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="HouseNumber" class="form-label fw-semibold">
+                                    Số nhà
+                                </label>
+                                <input asp-for="HouseNumber" class="form-control" 
+                                       placeholder="123" />
+                                <span asp-validation-for="HouseNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Street" class="form-label fw-semibold">
+                                    Tên đường
+                                </label>
+                                <input asp-for="Street" class="form-control" 
+                                       placeholder="Nguyễn Huệ" />
+                                <span asp-validation-for="Street" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="DateOfBirth" class="form-label fw-semibold">
+                                    <i class="bi bi-calendar-event me-1"></i>Ngày sinh
+                                </label>
+                                <input asp-for="DateOfBirth" class="form-control" type="date" 
+                                       max="@DateTime.Today.AddYears(-13).ToString("yyyy-MM-dd")" 
+                                       min="@DateTime.Today.AddYears(-100).ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                                <small class="text-muted">Phải từ 13 tuổi trở lên</small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Gender" class="form-label fw-semibold">
+                                    <i class="bi bi-gender-ambiguous me-1"></i>Giới tính
+                                </label>
+                                <select asp-for="Gender" class="form-select">
+                                    <option value="">-- Chọn giới tính --</option>
+                                    <option value="Male">Nam</option>
+                                    <option value="Female">Nữ</option>
+                                    <option value="Other">Khác</option>
+                                </select>
+                                <span asp-validation-for="Gender" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Avatar Upload Section -->
+                        <div class="section-header mb-4 mt-5">
+                            <h5 class="text-success mb-2">
+                                <i class="bi bi-image me-2"></i>Ảnh đại diện
+                            </h5>
+                            <hr>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.CurrentAvatarUrl))
+                        {
+                            <div class="mb-3 text-center">
+                                <label class="form-label fw-semibold">Ảnh hiện tại:</label>
+                                <div>
+                                    <img src="@Model.CurrentAvatarUrl" class="rounded-circle shadow" 
+                                         style="width: 120px; height: 120px; object-fit: cover;" />
+                                </div>
+                            </div>
+                        }
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-upload me-1"></i>Tải ảnh mới
+                            </label>
+                            <input type="file" name="AvatarFile" id="AvatarFile" 
+                                   class="form-control" accept="image/*"
+                                   onchange="previewAvatar(this)">
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle"></i> 
+                                Chấp nhận: JPG, PNG, GIF. Kích thước tối đa: 2MB
+                            </small>
+                        </div>
+
+                        <div class="mb-4" id="avatarPreview" style="display: none;">
+                            <label class="form-label fw-semibold">Xem trước:</label>
+                            <div class="text-center">
+                                <img id="previewImage" class="rounded-circle shadow" 
+                                     style="width: 150px; height: 150px; object-fit: cover;" />
+                            </div>
+                        </div>
+
+                        <!-- Info Alert -->
+                        <div class="alert alert-info alert-modern mb-4">
+                            <div class="alert-icon">
+                                <i class="bi bi-info-circle-fill"></i>
+                            </div>
+                            <div class="alert-content">
+                                <strong>Lưu ý:</strong>
+                                <p class="mb-0">Thông tin này sẽ được sử dụng để xác nhận khi bạn đến sân. Vui lòng cập nhật đầy đủ và chính xác.</p>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle me-2"></i>Cập nhật thông tin
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle me-2"></i>Hủy
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Security Info Card -->
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-gradient-warning">
+                    <h6 class="mb-0 text-dark">
+                        <i class="bi bi-shield-lock me-2"></i>Bảo mật tài khoản
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="/Identity/Account/Manage/ChangePassword" 
+                           class="list-group-item list-group-item-action border-0">
+                            <i class="bi bi-key text-warning me-2"></i>
+                            <strong>Đổi mật khẩu</strong>
+                            <br>
+                            <small class="text-muted">Cập nhật mật khẩu mới</small>
+                        </a>
+                        <a href="/Identity/Account/Manage/Email" 
+                           class="list-group-item list-group-item-action border-0">
+                            <i class="bi bi-envelope-check text-success me-2"></i>
+                            <strong>Xác thực email</strong>
+                            <br>
+                            <small class="text-muted">Xác nhận địa chỉ email</small>
+                        </a>
+                        <a href="/Identity/Account/Manage/TwoFactorAuthentication" 
+                           class="list-group-item list-group-item-action border-0">
+                            <i class="bi bi-shield-check text-primary me-2"></i>
+                            <strong>Xác thực 2 lớp</strong>
+                            <br>
+                            <small class="text-muted">Tăng cường bảo mật</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="card shadow-sm border-info">
+                <div class="card-body">
+                    <h6 class="text-info">
+                        <i class="bi bi-lightbulb me-2"></i>Hướng dẫn
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li>Điền đầy đủ thông tin để dễ liên hệ</li>
+                        <li>Chọn địa chỉ chính xác từ danh sách</li>
+                        <li>Ảnh đại diện giúp nhận diện dễ hơn</li>
+                        <li>Thông tin được bảo mật tuyệt đối</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/vietnam-data.js"></script>
+    
+    <script>
+        // Preview avatar
+        function previewAvatar(input) {
+            const preview = document.getElementById('previewImage');
+            const container = document.getElementById('avatarPreview');
+            
+            if (input.files && input.files[0]) {
+                if (input.files[0].size > 2 * 1024 * 1024) {
+                    alert('Kích thước file không được vượt quá 2MB!');
+                    input.value = '';
+                    container.style.display = 'none';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    container.style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        // Cascading dropdown logic
+        const provinceSelect = document.getElementById('provinceSelect');
+        const districtSelect = document.getElementById('districtSelect');
+        const wardSelect = document.getElementById('wardSelect');
+
+        // Load provinces
+        Object.keys(vietnamData).forEach(province => {
+            const option = new Option(province, province);
+            provinceSelect.add(option);
+        });
+
+        // Set current values
+        const currentProvince = '@Model.Province';
+        const currentDistrict = '@Model.District';
+        const currentWard = '@Model.Ward';
+
+        if (currentProvince) {
+            provinceSelect.value = currentProvince;
+            loadDistricts(currentProvince);
+            if (currentDistrict) {
+                districtSelect.value = currentDistrict;
+                loadWards(currentProvince, currentDistrict);
+                if (currentWard) {
+                    wardSelect.value = currentWard;
+                }
+            }
+        }
+
+        // Province change event
+        provinceSelect.addEventListener('change', function() {
+            const province = this.value;
+            districtSelect.disabled = !province;
+            wardSelect.disabled = true;
+            districtSelect.innerHTML = '<option value="">-- Chọn Quận/Huyện --</option>';
+            wardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã --</option>';
+            
+            if (province) {
+                loadDistricts(province);
+            }
+        });
+
+        // District change event
+        districtSelect.addEventListener('change', function() {
+            const province = provinceSelect.value;
+            const district = this.value;
+            wardSelect.disabled = !district;
+            wardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã --</option>';
+            
+            if (province && district) {
+                loadWards(province, district);
+            }
+        });
+
+        function loadDistricts(province) {
+            if (vietnamData[province]) {
+                Object.keys(vietnamData[province]).forEach(district => {
+                    const option = new Option(district, district);
+                    districtSelect.add(option);
+                });
+                districtSelect.disabled = false;
+            }
+        }
+
+        function loadWards(province, district) {
+            if (vietnamData[province] && vietnamData[province][district]) {
+                vietnamData[province][district].forEach(ward => {
+                    const option = new Option(ward, ward);
+                    wardSelect.add(option);
+                });
+                wardSelect.disabled = false;
+            }
+        }
+
+        // Validate DOB
+        document.querySelector('input[name="DateOfBirth"]')?.addEventListener('change', function() {
+            const selectedDate = new Date(this.value);
+            const today = new Date();
+            const minAge = new Date(today.getFullYear() - 13, today.getMonth(), today.getDate());
+            
+            if (selectedDate > minAge) {
+                alert('Bạn phải từ 13 tuổi trở lên!');
+                this.value = '';
+            }
+            
+            if (selectedDate > today) {
+                alert('Không thể chọn ngày trong tương lai!');
+                this.value = '';
+            }
+        });
+
+        // Phone formatting
+        document.querySelector('input[name="PhoneNumber"]')?.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+}
+
+@section Styles {
+    <style>
+        .section-header hr {
+            margin-top: 0.5rem;
+            opacity: 0.3;
+        }
+
+        .alert-modern {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border: none;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .card {
+            border-radius: 1rem;
+        }
+
+        .input-group-text {
+            border-right: none;
+        }
+
+        .input-group .form-control {
+            border-left: none;
+        }
+
+        .input-group:focus-within .input-group-text {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .input-group:focus-within .form-control {
+            border-color: #10b981;
+        }
+
+        .list-group-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .bg-gradient-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+    </style>
+}
