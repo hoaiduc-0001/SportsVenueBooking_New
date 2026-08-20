@@ -1,6 +1,6 @@
-# ⚽ Football Field Booking System
+# Sports Venue Booking System
 
-Hệ thống đặt sân bóng đá trực tuyến được xây dựng bằng ASP.NET Core 8 Razor Pages với Identity Framework.
+Hệ thống đặt sân thể thao trực tuyến được xây dựng bằng ASP.NET Core 8 Razor Pages với Identity Framework.
 
 ---
 
@@ -8,24 +8,23 @@ Hệ thống đặt sân bóng đá trực tuyến được xây dựng bằng A
 
 ### Khách hàng (Customer)
 - ✅ Đăng ký/Đăng nhập tài khoản
-- ✅ Xem danh sách sân bóng (theo loại sân, giá, địa điểm)
+- ✅ Xem danh sách sân (theo loại sân, giá, địa điểm)
 - ✅ Đặt sân theo khung giờ
 - ✅ Quản lý lịch sử đặt sân
 - ✅ Hủy đơn đặt sân
 - ✅ Đánh giá & nhận xét sân
 - ✅ Cập nhật hồ sơ cá nhân
 - ✅ Nhận email xác nhận đặt sân
-
+- ✅ Mua các tiện ích của từng loại sân
 ### Quản trị viên (Admin)
 - ✅ Dashboard thống kê doanh thu
-- ✅ Quản lý sân bóng (CRUD)
+- ✅ Quản lý sân (CRUD)
 - ✅ Quản lý loại sân
 - ✅ Quản lý khung giờ
 - ✅ Quản lý đơn đặt sân
 - ✅ Quản lý người dùng
 - ✅ Xem báo cáo doanh thu
 - ✅ Quản lý đánh giá
-
 ---
 
 ## 🛠 Công nghệ sử dụng
